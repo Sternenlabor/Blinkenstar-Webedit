@@ -15,6 +15,7 @@ import type { Animation } from 'Reducer'
 import { getDisplayAnimations, shouldSeedPlaceholderLibrary } from './menu/menuLibrary'
 import { importAnimationFiles } from '../animationJsonTransfer'
 import { moveAnimation } from '../animationOrder'
+import { AUTO_PLAY_STATE } from './preview/playback'
 
 type Props = {
     active: string,
@@ -282,7 +283,7 @@ export default function Menu(
                         <AnimationInMenu
                             animation={animation}
                             selected={active === 'webedit' && animation.id === currentAnimationId}
-                            onClick={() => navigate(`/${animation.id}`)}
+                            onClick={() => navigate(`/${animation.id}`, { state: AUTO_PLAY_STATE })}
                             onRemove={handleRemove}
                             dragging={animation.id === draggingId}
                             deleteLabel={t('menu.delete_animation', { name: animation.name || animation.text || t('animation.animation') })}

@@ -11,6 +11,7 @@ type Props = {
     mouseDown: ((row: number, column: number) => void),
     mouseOver: ((row: number, column: number) => void),
     mouseUp: (() => void),
+    onFrameChange: ((frame: number) => void),
     playing: boolean
 };
 
@@ -22,11 +23,12 @@ export default function PixelEditorCanvas(
         mouseDown,
         mouseOver,
         mouseUp,
+        onFrameChange,
         playing
     }: Props
 ): Node {
     if (playing) {
-        return <AnimationPreview animation={animation} />
+        return <AnimationPreview animation={animation} onFrameChange={onFrameChange} />
     }
 
     return <Frame columns={columns} cursor={cursor} mouseDownCallback={mouseDown} mouseUpCallback={mouseUp} mouseOverCallback={mouseOver} />

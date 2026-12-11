@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, Node } from 'react';
 import { numFrames, lastFrameIndex, getFrameColumns } from '../utils'
 import Frame from './Frame'
+import { getMillisecondsPerFrame, startPlayback, tickPlayback } from './preview/playback'
 import type { Animation } from 'Reducer'
 
 type Props = {
@@ -8,12 +9,9 @@ type Props = {
     size?: "thumb" | "gallery" | "small" | "mid" | "huge",
     offColor?: string,
     style?: unknown,
-    onClick?: (() => void)
+    onClick?: (() => void),
+    onFrameChange?: ((frame: number) => void)
 };
-
-function getMillisecondsPerFrame(speed: number = 1): number {
-    return 2.048 * (250 - 16 * speed)
-}
 
 function AnimationPreview(
     {
@@ -21,7 +19,8 @@ function AnimationPreview(
         size,
         offColor,
         style,
-        onClick
+        onClick,
+        onFrameChange
     }: Props
 ): Node {
     const [currentFrame, setCurrentFrame] = useState<number>(0)
@@ -34,22 +33,23 @@ function AnimationPreview(
             return undefined
         }
 
-        let frame = 0
         const { direction = false, delay = 0, speed = 1 } = animation
-        const step = direction ? -1 : 1
-        const msPerFrame = getMillisecondsPerFrame(speed)
-        const lastFrame = lastFrameIndex(animation)
-        let nextTime = performance.now()
+        const timing = {
+            framesCount,
+            lastFrame: lastFrameIndex(animation),
+            step: direction ? -1 : 1,
+            msPerFrame: getMillisecondsPerFrame(speed),
+            delay
+        }
+        let clock = startPlayback(performance.now(), timing)
 
-        setCurrentFrame(frame)
+        setCurrentFrame(clock.frame)
 
         const loop = (now) => {
-            if (now >= nextTime) {
-                frame = (frame + step + framesCount) % framesCount
-                setCurrentFrame(frame)
-
-                const offset = frame === lastFrame && delay > 0 ? delay * 1000 : msPerFrame
-                nextTime = now + offset
+            const next = tickPlayback(clock, now, timing)
+            if (next !== clock) {
+                clock = next
+                setCurrentFrame(clock.frame)
             }
             rAF.current = requestAnimationFrame(loop)
         }
@@ -57,6 +57,10 @@ function AnimationPreview(
         rAF.current = requestAnimationFrame(loop)
         return () => cancelAnimationFrame(rAF.current)
     }, [animation])
+
+    useEffect(() => {
+        onFrameChange?.(currentFrame)
+    }, [currentFrame, onFrameChange])
 
     const columns = getFrameColumns(animation, currentFrame)
     return <Frame columns={columns} size={size} offColor={offColor} style={style} onClick={onClick} />

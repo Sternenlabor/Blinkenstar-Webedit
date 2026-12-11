@@ -1,9 +1,10 @@
 import React, { useState, useCallback, Node } from 'react';
 import { useSelector, useDispatch } from 'react-redux'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import TextEditor from './TextEditor'
 import PixelEditor from './PixelEditor'
 import ShareWidget from './ShareWidget'
+import { shouldAutoPlay } from './preview/playback'
 import { updateAnimation } from 'Actions/animations'
 import type { Animation } from '../Reducer'
 
@@ -16,6 +17,7 @@ export default function Webedit(): Node {
     const animations = useSelector((state) => state.animations)
     const uid = useSelector((state) => state.uid)
     const { animationId } = useParams<Params>()
+    const location = useLocation()
     const [sharing, setSharing] = useState<Animation | null>(null)
 
     const handleUpdate = useCallback((anim: Animation) => dispatch(updateAnimation(anim, uid)), [dispatch, uid])
@@ -30,7 +32,14 @@ export default function Webedit(): Node {
                 animation.type === 'text' ? (
                     <TextEditor animation={animation} onUpdate={handleUpdate} onShare={handleShare} />
                 ) : (
-                    <PixelEditor animation={animation} onUpdate={handleUpdate} onShare={handleShare} />
+                    // Keyed by navigation so each opened animation starts with fresh playback state.
+                    <PixelEditor
+                        key={location.key}
+                        animation={animation}
+                        onUpdate={handleUpdate}
+                        onShare={handleShare}
+                        autoPlay={shouldAutoPlay(location.state)}
+                    />
                 )
             ) : null}
 

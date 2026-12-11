@@ -10,6 +10,7 @@ import SkipNextIcon from '@mui/icons-material/SkipNext'
 import SkipPreviousIcon from '@mui/icons-material/SkipPrevious'
 import type { Animation } from 'Reducer'
 import EditorActionRow from '../editor/EditorActionRow'
+import { getDisplayedFrame } from '../preview/playback'
 
 type Props = {
     animation: Animation
@@ -19,6 +20,7 @@ type Props = {
     onPrevious: () => void
     onTogglePlaying: () => void
     playing: boolean
+    playingFrame: number
 }
 
 export default function PixelEditorFrameControls({
@@ -28,11 +30,13 @@ export default function PixelEditorFrameControls({
     onNext,
     onPrevious,
     onTogglePlaying,
-    playing
+    playing,
+    playingFrame
 }: Props): Node {
     const { t } = useTranslation()
     const currentFrame = animation.animation.currentFrame
     const frameCount = animation.animation.frames
+    const displayedFrame = getDisplayedFrame(playing, playingFrame, currentFrame)
 
     return (
         <React.Fragment>
@@ -46,7 +50,7 @@ export default function PixelEditorFrameControls({
                 >
                     {playing ? t('pixelEditor.pause', 'Pause') : t('pixelEditor.play', 'Play')}
                 </Button>
-                <Typography sx={{ alignSelf: 'center' }}>{`Frame ${currentFrame + 1} / ${frameCount}`}</Typography>
+                <Typography sx={{ alignSelf: 'center' }}>{`Frame ${displayedFrame + 1} / ${frameCount}`}</Typography>
             </EditorActionRow>
 
             <EditorActionRow>

@@ -28,11 +28,13 @@ type Props = {
     animation: Animation
     onUpdate: (animation: Animation) => unknown
     onShare: (animation: Animation) => unknown
+    autoPlay?: boolean
 }
 
-export default function PixelEditor({ animation, onUpdate, onShare }: Props): Node {
+export default function PixelEditor({ animation, onUpdate, onShare, autoPlay = false }: Props): Node {
     const { t } = useTranslation()
-    const [playing, setPlaying] = useState<boolean>(false)
+    const [playing, setPlaying] = useState<boolean>(autoPlay)
+    const [playingFrame, setPlayingFrame] = useState<number>(0)
     const { cursor, mouseDown, mouseOver, mouseUp } = usePixelEditorDrawing(animation, onUpdate)
 
     const handleChange = useCallback(
@@ -65,6 +67,12 @@ export default function PixelEditor({ animation, onUpdate, onShare }: Props): No
         [animation, onUpdate]
     )
 
+    const handleTogglePlaying = useCallback(() => {
+        // Playback always starts at the first frame; reset so the counter never shows the last run's frame.
+        setPlayingFrame(0)
+        setPlaying((current) => !current)
+    }, [])
+
     const columns = getFrameColumns(animation, animation.animation.currentFrame)
 
     return (
@@ -83,6 +91,7 @@ export default function PixelEditor({ animation, onUpdate, onShare }: Props): No
                 mouseDown={mouseDown}
                 mouseOver={mouseOver}
                 mouseUp={mouseUp}
+                onFrameChange={setPlayingFrame}
                 playing={playing}
             />
 
@@ -92,8 +101,9 @@ export default function PixelEditor({ animation, onUpdate, onShare }: Props): No
                 onDelete={() => onUpdate(deleteFrame(animation))}
                 onNext={() => onUpdate(nextFrame(animation))}
                 onPrevious={() => onUpdate(previousFrame(animation))}
-                onTogglePlaying={() => setPlaying((current) => !current)}
+                onTogglePlaying={handleTogglePlaying}
                 playing={playing}
+                playingFrame={playingFrame}
             />
 
             <TextField
