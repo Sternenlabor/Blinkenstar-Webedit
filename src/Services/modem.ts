@@ -17,6 +17,8 @@ import _ from 'lodash'
 import { List, Map } from 'immutable'
 import type { Animation } from 'Reducer'
 import { sortAnimationsByOrder } from '../animationOrder'
+import { joinSampleChunks } from './audioSamples'
+import type { SampleChunk } from './audioSamples'
 
 const STARTCODE1 = 0xa5
 const STARTCODE2 = 0x5a
@@ -145,16 +147,14 @@ export default class Modem {
         console.log(this.data)
     }
 
-    modemCode(rawByte: number): number[] {
+    // Appends the eight bit chunks of a byte, least significant bit first; hilo alternates with every bit.
+    pushModemCode(chunks: SampleChunk[], rawByte: number) {
         let byte = rawByte
-        return _.flatten(
-            _.range(8).map(() => {
-                this.hilo ^= 1
-                const resultByte = bits[this.hilo][byte & 0x01]
-                byte >>= 1
-                return resultByte
-            })
-        )
+        for (let bit = 0; bit < 8; bit += 1) {
+            this.hilo ^= 1
+            chunks.push(bits[this.hilo][byte & 0x01])
+            byte >>= 1
+        }
     }
 
     _hamming128(byte: number): number {
@@ -181,19 +181,11 @@ export default class Modem {
             })
         )
 
-        let sound = this.generateSyncSignal(200)
-        const t = {}
+        const chunks: SampleChunk[] = [this.generateSyncSignal(200)]
         this.data.forEach((byte) => {
-            sound = sound.concat(this.modemCode(byte))
-            t[byte] = this.modemCode(byte)
+            this.pushModemCode(chunks, byte)
         })
-        // sound = sound.concat(this.generateSyncSignal(200));
 
-        //  the next lines are a workaround because
-        //    return Float32Array.from(sound);
-        //  did not work on iOS ...
-        let dummy = new Float32Array(sound.length)
-        dummy.set(sound)
-        return dummy
+        return joinSampleChunks(chunks)
     }
 }

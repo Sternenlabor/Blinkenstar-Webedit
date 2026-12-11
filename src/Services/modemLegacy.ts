@@ -3,6 +3,8 @@ import _ from 'lodash'
 import { List, Map } from 'immutable'
 import type { Animation } from 'Reducer'
 import { sortAnimationsByOrder } from '../animationOrder'
+import { joinSampleChunks } from './audioSamples'
+import type { SampleChunk } from './audioSamples'
 
 const STARTCODE = 0x99
 const PATTERNCODE = 0xa9
@@ -29,12 +31,12 @@ export default class ModemLegacy {
     constructor(animations: Map<string, Animation>) {
         this.setData(animations)
     }
-    _generateSync(): number[] {
-        this.hilo ^= 1
-        return sync[this.hilo]
-    }
-    generateSyncSignal(number: number = 1): number[] {
-        return _.flatten(_.range(number).map(() => this._generateSync()))
+    // Appends the given number of sync pulses; hilo alternates with every pulse.
+    pushSyncSignal(chunks: SampleChunk[], number: number = 1) {
+        for (let pulse = 0; pulse < number; pulse += 1) {
+            this.hilo ^= 1
+            chunks.push(sync[this.hilo])
+        }
     }
 
     _textFrameHeader(animation: Animation): number[] {
@@ -98,16 +100,14 @@ export default class ModemLegacy {
         console.log(this.data)
     }
 
-    modemCode(rawByte: number): number[] {
+    // Appends the eight bit chunks of a byte, least significant bit first; hilo alternates with every bit.
+    pushModemCode(chunks: SampleChunk[], rawByte: number) {
         let byte = rawByte
-        return _.flatten(
-            _.range(8).map(() => {
-                this.hilo ^= 1
-                const resultByte = bits[this.hilo][byte & 0x01]
-                byte >>= 1
-                return resultByte
-            })
-        )
+        for (let bit = 0; bit < 8; bit += 1) {
+            this.hilo ^= 1
+            chunks.push(bits[this.hilo][byte & 0x01])
+            byte >>= 1
+        }
     }
 
     _hamming128(byte: number): number {
@@ -134,26 +134,20 @@ export default class ModemLegacy {
             })
         )
 
-        let sound = this.generateSyncSignal(1000)
+        const chunks: SampleChunk[] = []
+        this.pushSyncSignal(chunks, 1000)
         let count = 0
-        const t = {}
 
         this.data.forEach((byte) => {
-            sound = sound.concat(this.modemCode(byte))
-            t[byte] = this.modemCode(byte)
+            this.pushModemCode(chunks, byte)
             count += 1
             if (count === 9) {
-                sound = sound.concat(this.generateSyncSignal(4))
+                this.pushSyncSignal(chunks, 4)
                 count = 0
             }
         })
-        sound = sound.concat(this.generateSyncSignal(4))
+        this.pushSyncSignal(chunks, 4)
 
-        //  the next lines are a workaround because
-        //    return Float32Array.from(sound);
-        //  did not work on iOS ...
-        let dummy = new Float32Array(sound.length)
-        dummy.set(sound)
-        return dummy
+        return joinSampleChunks(chunks)
     }
 }

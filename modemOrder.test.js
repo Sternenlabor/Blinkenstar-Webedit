@@ -18,6 +18,11 @@ function loadModemModule() {
     execFileSync('npx', ['babel', 'src/animationOrder.ts', '--out-file', orderFile, '--presets', '@babel/preset-env,@babel/preset-typescript'], {
         cwd: __dirname
     })
+    execFileSync(
+        'npx',
+        ['babel', 'src/Services/audioSamples.ts', '--out-file', path.join(serviceDir, 'audioSamples.js'), '--presets', '@babel/preset-env,@babel/preset-typescript'],
+        { cwd: __dirname }
+    )
 
     const moduleExports = require(outFile)
     fs.rmSync(outDir, { recursive: true, force: true })
