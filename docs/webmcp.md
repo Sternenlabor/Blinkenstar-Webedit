@@ -11,7 +11,7 @@ The code lives in [`src/Services/webmcp/`](../src/Services/webmcp/). `startWebMc
 | `list_animations` | read-only | Library in transfer order, the open animation, limits and the used and free Blinkenstar memory. Long texts are shortened to 60 characters. |
 | `get_animation` | read-only | One animation with full text, or its frames as 8 rows of `#` (on) and `.` (off), paged with `startFrame` and `frameCount` (max. 32). Defaults to the open animation. |
 | `open_animation` | | Shows an animation in the editor. |
-| `create_text_animation` | | New scrolling text. Same character rules as the text editor: umlauts are transliterated, characters outside the Blinkenstar font are removed, max. 200 characters. `\u0001`, `\u0002` and `\u0003` render a happy smiley, a sad smiley and a heart. |
+| `create_text_animation` | | New scrolling text. Same character rules as the text editor ([Characters](characters.md)): ASCII and the special characters of the Blinkenstar font (`ä`, `é`, `ß`, `€`, `♥`, `☺` ...) are kept, other letters with marks lose the mark, anything else is removed, max. 200 characters. The older spellings `\u0001`, `\u0002` and `\u0003` for the happy smiley, the sad smiley and the heart still work. |
 | `create_pixel_animation` | | New pixel animation from 1 to 511 frames of 8 × 8 pixels. |
 | `update_animation` | | Changes only the given fields: `name`, `text` (texts), `frames` (pixel animations, replaces all frames), `speed`, `delay`, `repeat`, `direction` (texts). |
 | `move_animation` | | Moves an animation to a new position; the Blinkenstar plays them in this order. |

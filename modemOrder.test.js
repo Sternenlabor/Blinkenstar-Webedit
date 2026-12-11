@@ -23,6 +23,11 @@ function loadModemModule() {
         ['babel', 'src/Services/audioSamples.ts', '--out-file', path.join(serviceDir, 'audioSamples.js'), '--presets', '@babel/preset-env,@babel/preset-typescript'],
         { cwd: __dirname }
     )
+    // The modem turns text into bytes with the character set in font.ts and font.json.
+    execFileSync('npx', ['babel', 'src/font.ts', '--out-file', path.join(outDir, 'src', 'font.js'), '--presets', '@babel/preset-env,@babel/preset-typescript'], {
+        cwd: __dirname
+    })
+    fs.copyFileSync(path.join(__dirname, 'src', 'font.json'), path.join(outDir, 'src', 'font.json'))
 
     const moduleExports = require(outFile)
     fs.rmSync(outDir, { recursive: true, force: true })

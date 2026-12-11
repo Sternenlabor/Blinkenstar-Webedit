@@ -1,6 +1,6 @@
 import type { Animation } from '../../Reducer'
 import { MAX_ANIMATION_FRAMES } from '../../variables'
-import { MAX_EDITOR_TEXT_LENGTH, isSupportedCharacter, sanitizeAnimationText, transliterateUmlauts } from '../../textSanitizer'
+import { MAX_EDITOR_TEXT_LENGTH, analyzeAnimationText, sanitizeAnimationText } from '../../textSanitizer'
 import { frameDataToRows, framesToColumnData } from './pixelFrames'
 
 // The pixel editor stops adding frames one below MAX_ANIMATION_FRAMES.
@@ -99,21 +99,21 @@ export function applySettings(animation: Animation, input: Record<string, unknow
 
 function describeTextChanges(original: string, sanitized: string, label: string): string[] {
     const notes: string[] = []
-    const transliterated = transliterateUmlauts(original)
-    const removed = Array.from(new Set(transliterated.split('').filter((character) => !isSupportedCharacter(character))))
+    const analysis = analyzeAnimationText(original)
 
-    if (transliterated !== original) {
-        notes.push(`${label}: umlauts and ß were transliterated (for example ä → ae).`)
+    if (analysis.replaced.length > 0) {
+        const examples = analysis.replaced
+            .slice(0, 10)
+            .map(([from, to]) => `${from} → ${to}`)
+            .join(', ')
+        notes.push(`${label}: characters the Blinkenstar font lacks were written with the nearest ones it has (${examples}).`)
     }
 
-    if (removed.length > 0) {
-        notes.push(`${label}: removed characters the Blinkenstar font cannot display: ${removed.slice(0, 20).join(' ')}`)
+    if (analysis.removed.length > 0) {
+        notes.push(`${label}: removed characters the Blinkenstar font cannot display: ${analysis.removed.slice(0, 20).join(' ')}`)
     }
 
-    if (
-        sanitized.length === MAX_EDITOR_TEXT_LENGTH &&
-        transliterated.split('').filter(isSupportedCharacter).length > MAX_EDITOR_TEXT_LENGTH
-    ) {
+    if (sanitized.length === MAX_EDITOR_TEXT_LENGTH && analysis.text.length > MAX_EDITOR_TEXT_LENGTH) {
         notes.push(`${label}: shortened to ${MAX_EDITOR_TEXT_LENGTH} characters.`)
     }
 

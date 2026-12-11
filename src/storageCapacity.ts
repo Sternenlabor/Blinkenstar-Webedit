@@ -1,4 +1,5 @@
 import type { Animation } from 'Reducer'
+import { encodeText, toFallbackText } from './font'
 import { MAX_EDITOR_TEXT_LENGTH } from './textSanitizer'
 import { MAX_ANIMATION_FRAMES } from './variables'
 import { sortAnimationsByOrder } from './animationOrder'
@@ -40,6 +41,8 @@ export type StorageCheck = {
     // Longest text and most frames the candidate may have in the space it can use.
     maxTextLength: number
     maxFrames: number
+    // Payload bytes of the space the candidate can use.
+    maxPayloadBytes: number
 }
 
 export type TransferOverflow = {
@@ -80,11 +83,29 @@ function pagesFor(payloadBytes: number): number {
     return payloadBytes > 0 ? Math.ceil((ENTRY_HEADER_BYTES + payloadBytes) / STORAGE_PAGE_BYTES) : 0
 }
 
-/** Payload bytes the modem sends for an entry: one byte per character or eight column bytes per frame. */
+/**
+ * Bytes a text takes on the Blinkenstar. The fast transfer stores one byte per character. The older
+ * signals spell special characters in ASCII ("ü" as "ue", see font.ts), which can take more bytes, and
+ * the editor cannot know which of the two a board will store. So the longer spelling counts.
+ */
+export function getTextPayloadBytes(text: string): number {
+    // The modem sends a single space for a text without a sendable character.
+    return Math.max(1, encodeText(text).length, encodeText(toFallbackText(text)).length)
+}
+
+/** The longest beginning of a text that takes at most the given number of bytes on the Blinkenstar. */
+export function cutTextToPayload(text: string, maxBytes: number): string {
+    let cut = text.slice(0, Math.max(0, maxBytes))
+    while (cut.length > 0 && getTextPayloadBytes(cut) > maxBytes) {
+        cut = cut.slice(0, -1)
+    }
+    return cut
+}
+
+/** Payload bytes the modem sends for an entry: the bytes of its text or eight column bytes per frame. */
 export function getPayloadBytes(animation: Animation): number {
     if (animation.type === 'text') {
-        // The modem sends a single space for an empty text.
-        return (animation.text || ' ').length
+        return getTextPayloadBytes(animation.text || '')
     }
 
     if (animation.type === 'pixel') {
@@ -117,11 +138,13 @@ export function getStorageUsage(library: Library): StorageUsage {
 }
 
 /** Longest text and most frames that fit into the given number of pages. */
-export function getEntryLimits(pages: number): { maxTextLength: number; maxFrames: number } {
+export function getEntryLimits(pages: number): { maxTextLength: number; maxFrames: number; maxPayloadBytes: number } {
     const payload = Math.min(MAX_ENTRY_PAYLOAD_BYTES, Math.max(0, pages * STORAGE_PAGE_BYTES - ENTRY_HEADER_BYTES))
     return {
+        // In characters without an ASCII spelling of their own; a text with special characters fits fewer.
         maxTextLength: Math.min(MAX_EDITOR_TEXT_LENGTH, payload),
-        maxFrames: Math.min(MAX_ENTRY_FRAMES, Math.floor(payload / FRAME_BYTES))
+        maxFrames: Math.min(MAX_ENTRY_FRAMES, Math.floor(payload / FRAME_BYTES)),
+        maxPayloadBytes: payload
     }
 }
 
@@ -254,13 +277,13 @@ export function fitAnimationUpdate(library: Library, animation: Animation): { an
     }
 
     if (animation.type === 'text' && !check.tooLong) {
-        const shortened = { ...animation, text: (animation.text || '').slice(0, check.maxTextLength) }
+        const shortened = { ...animation, text: cutTextToPayload(animation.text || '', check.maxPayloadBytes) }
         const others = animations.filter((item) => item.id !== animation.id)
         return {
             animation: shortened,
             notice: createNotice('text', [...others, shortened], {
                 names: [getStorageLabel(animation)],
-                maxTextLength: check.maxTextLength
+                maxTextLength: shortened.text.length
             })
         }
     }

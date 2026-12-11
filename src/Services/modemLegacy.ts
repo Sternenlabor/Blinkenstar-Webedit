@@ -3,6 +3,7 @@ import _ from 'lodash'
 import { List, Map } from 'immutable'
 import type { Animation } from 'Reducer'
 import { sortAnimationsByOrder } from '../animationOrder'
+import { encodeText, toFallbackText } from '../font'
 import { joinSampleChunks } from './audioSamples'
 import type { SampleChunk } from './audioSamples'
 
@@ -39,8 +40,8 @@ export default class ModemLegacy {
         }
     }
 
-    _textFrameHeader(animation: Animation): number[] {
-        return [(0x01 << 4) | (animation.text.length >> 8), animation.text.length & 0xff]
+    _textFrameHeader(length: number): number[] {
+        return [(0x01 << 4) | (length >> 8), length & 0xff]
     }
 
     _textHeader(animation: Animation): number[] {
@@ -78,10 +79,15 @@ export default class ModemLegacy {
                             console.warn('Animation has no text')
                             return d
                         }
-                        d = d.concat(this._textFrameHeader(animation))
+                        // The firmware this signal is for has ASCII glyphs only, so the text travels in its
+                        // ASCII spelling ("Gruesse" for "Grüße"), see font.ts.
+                        const bytes = encodeText(toFallbackText(animation.text))
+                        if (bytes.length === 0) {
+                            return d
+                        }
+                        d = d.concat(this._textFrameHeader(bytes.length))
                         d = d.concat(this._textHeader(animation))
-                        // $FlowFixMe
-                        d = d.concat(_.map(animation.text, (char) => char.charCodeAt(0)))
+                        d = d.concat(bytes)
                     } else if (animation.type === 'pixel') {
                         d = d.concat(this._animationFrameHeader(animation))
                         d = d.concat(this._animationHeader(animation))

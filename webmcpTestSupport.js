@@ -41,6 +41,8 @@ function loadWebMcpModules() {
             fs.mkdirSync(path.dirname(target), { recursive: true })
             fs.writeFileSync(target, code)
         }
+        // font.ts reads the character set of the Blinkenstar from this file.
+        fs.copyFileSync(path.join(__dirname, 'src', 'font.json'), path.join(outDir, 'font.json'))
 
         const load = (name) => require(path.join(outDir, 'Services', 'webmcp', name))
         cachedModules = {

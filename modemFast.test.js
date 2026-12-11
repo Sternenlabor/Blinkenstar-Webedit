@@ -20,6 +20,9 @@ function loadTransferModules() {
         compile(`src/Services/${name}.ts`, path.join(serviceDir, `${name}.js`))
     }
     compile('src/animationOrder.ts', path.join(outDir, 'src', 'animationOrder.js'))
+    // The modems turn text into bytes with the character set in font.ts and font.json.
+    compile('src/font.ts', path.join(outDir, 'src', 'font.js'))
+    fs.copyFileSync(path.join(__dirname, 'src', 'font.json'), path.join(outDir, 'src', 'font.json'))
     fs.copyFileSync(path.join(__dirname, 'src', 'Services', 'transferProgress.js'), path.join(serviceDir, 'transferProgress.js'))
 
     const modules = {

@@ -72,7 +72,8 @@ const intervalChunks: Float32Array[][] = [AMPLITUDE, -AMPLITUDE].map((value) => 
 ])
 
 // The v2 modem owns the entry encoding. Its header helpers do not use instance state, so the prototype
-// serves as encoder without building the v2 frame a second time.
+// serves as encoder without building the v2 frame a second time. Called without its `compatible` flag it
+// keeps the special characters of a text, which firmware 1.3 draws.
 const entryEncoder: Pick<Modem, 'encodeAnimation'> = Modem.prototype
 
 /** CRC-16/CCITT-FALSE: polynomial 0x1021, start value 0xffff, most significant bit first. */

@@ -1,6 +1,6 @@
 import { flatten, range, padStart } from 'lodash'
 import { List } from 'immutable'
-import font from 'font'
+import { textGlyphs } from 'font'
 import type { Animation } from 'Reducer'
 
 type FrameColumns = List<List<boolean>>
@@ -36,12 +36,11 @@ const textColumnsCache: Record<string, FrameColumns> = new Proxy(
 export function textColumns(txt: string): FrameColumns {
     let result = textColumnsCache[txt]
     if (!result) {
+        // Like the firmware: the columns of each glyph, then one empty column.
         result = textColumnsCache[txt] = List(
             flatten(
-                (txt || '')
-                    .split('')
-                    .map((s) => s.charCodeAt(0).toString())
-                    .map((c) => font[c].hexcolumns.map((hexColumn: number) => padStart(hexColumn.toString(2), 8, '0')))
+                textGlyphs(txt)
+                    .map((glyph) => glyph.columns.map((hexColumn: number) => padStart(hexColumn.toString(2), 8, '0')))
                     .map((column) => column.map((c) => List(c.split('').map((x) => x !== '0'))).concat([EMPTY_COLUMN]))
             )
         )

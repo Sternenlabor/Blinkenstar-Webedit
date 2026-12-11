@@ -38,7 +38,9 @@
         "delay": "Wartezeit am Ende",
         "repeat": "Anzahl der Wiederholungen (0=unendlich)",
         "rtl": "Rechts-nach-Links",
-        "livePreview": "Simulation"
+        "livePreview": "Simulation",
+        "specialCharacters": "Sonderzeichen",
+        "specialCharactersHint": "Sonderzeichen brauchen Blinkenstar-Firmware 1.3 oder neuer. Firmware 1.0 und älter zeigt: {{fallback}}"
     },
     "pixelEditor": {
         "name": "Name der Animation",

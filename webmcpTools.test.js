@@ -33,8 +33,8 @@ test('pixel frames use one byte per column with the top row as the most signific
     assert.throws(() => pixelFrames.rowsToColumnBytes([...SMILEY_ROWS.slice(0, 7), '..xx....'], 0), /contains "x"/)
 })
 
-test('the text sanitizer keeps the editor rules for umlauts, unsupported glyphs and length', () => {
-    assert.equal(textSanitizer.sanitizeAnimationText('Grüße 😀!'), 'Gruesse !')
+test('the text sanitizer keeps the editor rules for special characters, unsupported glyphs and length', () => {
+    assert.equal(textSanitizer.sanitizeAnimationText('Grüße 🚀 😀!'), 'Grüße  ☺!')
     assert.equal(textSanitizer.sanitizeAnimationText('x'.repeat(250)).length, 200)
 })
 
@@ -150,7 +150,7 @@ test('create_text_animation applies the editor text rules, reports changes and o
     const { run, port, calls } = setup()
 
     const result = await run('create_text_animation', {
-        text: 'Hallo Größe 😀',
+        text: 'Hallo Größe 🚀 Čau',
         name: 'Gruß',
         speed: 10,
         delay: 1.2,
@@ -159,11 +159,12 @@ test('create_text_animation applies the editor text rules, reports changes and o
     })
 
     assert.equal(result.ok, true)
-    assert.equal(result.animation.text, 'Hallo Groesse ')
-    assert.equal(result.animation.name, 'Gruss')
+    // Special characters of the font stay, a letter with another mark loses it, the rest is removed.
+    assert.equal(result.animation.text, 'Hallo Größe  Cau')
+    assert.equal(result.animation.name, 'Gruß')
     assert.equal(result.animation.delay, 1)
     assert.equal(result.animation.direction, 1)
-    assert.ok(result.warnings.some((warning) => /transliterated/.test(warning)))
+    assert.ok(result.warnings.some((warning) => /nearest ones it has \(Č → C\)/.test(warning)))
     assert.ok(result.warnings.some((warning) => /removed characters/.test(warning)))
     assert.ok(result.warnings.some((warning) => /delay was rounded to 1/.test(warning)))
     assert.deepEqual(calls.navigate, [`/${result.animation.id}`])
@@ -175,7 +176,7 @@ test('create tools reject invalid input without touching the library', async () 
 
     const badSpeed = await run('create_text_animation', { text: 'Hi', speed: 16 })
     const badFrames = await run('create_pixel_animation', { frames: [['########']] })
-    const noGlyphs = await run('create_text_animation', { text: '😀😀' })
+    const noGlyphs = await run('create_text_animation', { text: '🚀🚀' })
 
     assert.equal(badSpeed.ok, false)
     assert.match(badSpeed.error, /speed must be a number from 0 to 15/)

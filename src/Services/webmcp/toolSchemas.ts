@@ -1,3 +1,4 @@
+import { specialCharacters } from '../../font'
 import { MAX_EDITOR_TEXT_LENGTH } from '../../textSanitizer'
 import { MAX_FRAMES_PER_RESPONSE, MAX_NAME_LENGTH, MAX_PIXEL_FRAMES, SETTING_LIMITS } from './animationInput'
 
@@ -57,8 +58,9 @@ const text = {
     minLength: 1,
     maxLength: MAX_EDITOR_TEXT_LENGTH,
     description:
-        'Text to scroll. Printable ASCII is supported. Umlauts are transliterated (ä → ae). ' +
-        'The control characters \\u0001, \\u0002 and \\u0003 render a happy smiley, a sad smiley and a heart.'
+        `Text to scroll. Printable ASCII and these special characters are supported: ${specialCharacters.join(' ')}. ` +
+        'Other letters with marks lose the mark (č → c), anything else is removed. ' +
+        'Special characters need Blinkenstar firmware 1.3; older firmware gets an ASCII spelling (ü → ue).'
 }
 const open = { type: 'boolean', description: 'Open the new animation in the editor. Defaults to true.' }
 

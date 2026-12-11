@@ -12,6 +12,10 @@
  * signal and then receives its own as before. If the fast signal arrives damaged beyond what its repeated
  * pass repairs, firmware 1.1 falls back to the v2 signal as well. So nobody has to choose a protocol; the
  * dialog only tells the user that a Blinkenstar which already shows the new content is done.
+ *
+ * The parts also differ in how they spell a text (font.ts). The fast signal carries the special characters
+ * that firmware 1.3 draws. The older signals carry the ASCII spelling, "Gruesse" for "Grüße": the firmware
+ * that needs them, 1.0 and before, would show a blank or random dots for every special character.
  */
 
 import type { Map } from 'immutable'

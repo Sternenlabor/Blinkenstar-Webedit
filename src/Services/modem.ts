@@ -17,6 +17,7 @@ import _ from 'lodash'
 import { List, Map } from 'immutable'
 import type { Animation } from 'Reducer'
 import { sortAnimationsByOrder } from '../animationOrder'
+import { encodeText, toFallbackText } from '../font'
 import { joinSampleChunks } from './audioSamples'
 import type { SampleChunk } from './audioSamples'
 
@@ -82,8 +83,8 @@ export default class Modem {
         return ssig
     }
 
-    _textFrameHeader(animation: Animation): number[] {
-        return [(0x01 << 4) | (animation.text.length >> 8), animation.text.length & 0xff]
+    _textFrameHeader(length: number): number[] {
+        return [(0x01 << 4) | (length >> 8), length & 0xff]
     }
 
     _textHeader(animation: Animation): number[] {
@@ -113,15 +114,22 @@ export default class Modem {
     }
 
     // The bytes the Blinkenstar stores for one entry: two frame header bytes, two metadata bytes, then one
-    // byte per character or eight column bytes per frame. The fast transfer (modemFast.ts) sends the same bytes.
-    encodeAnimation(animation: Animation): number[] {
+    // byte per character or eight column bytes per frame.
+    //
+    // A text has two spellings (see font.ts). The fast transfer (modemFast.ts) sends the bytes of the
+    // font, special characters included; firmware 1.3 draws them. With `compatible` the text is spelled
+    // in ASCII ("Gruesse" for "Grüße"): that is what this modem and modemLegacy.ts send, because the
+    // firmware that depends on them has no glyphs for anything else.
+    encodeAnimation(animation: Animation, compatible: boolean = false): number[] {
         if (animation.type === 'text') {
             if (!animation.text) {
                 console.warn('Animation has no text')
                 animation.text = ' '
             }
-            // $FlowFixMe
-            return [...this._textFrameHeader(animation), ...this._textHeader(animation), ..._.map(animation.text, (char) => char.charCodeAt(0))]
+            const characters = encodeText(compatible ? toFallbackText(animation.text) : animation.text)
+            // A text without a single sendable character still is an entry: a space, like an empty text.
+            const bytes = characters.length > 0 ? characters : [0x20]
+            return [...this._textFrameHeader(bytes.length), ...this._textHeader(animation), ...bytes]
         }
 
         if (animation.type === 'pixel') {
@@ -142,7 +150,7 @@ export default class Modem {
             sortAnimationsByOrder(animations.toList().toArray())
                 .map((animation) => {
                     console.log(animation)
-                    return [PATTERNCODE1, PATTERNCODE2, ...this.encodeAnimation(animation)]
+                    return [PATTERNCODE1, PATTERNCODE2, ...this.encodeAnimation(animation, true)]
                 })
         )
 

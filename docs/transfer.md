@@ -17,6 +17,8 @@ The editor sends the whole library to the Blinkenstar as sound through an audio 
 
 A full library of 7,936 bytes reaches firmware 1.1 in about half a minute; the v2 signal needs more than three minutes for it. The fast signal also works at about a fifth of the volume the v2 signal needs. Turning the volume up to maximum is still the right advice, because the editor cannot know which firmware is listening.
 
+Since version 1.5.0 the parts differ in how they spell a text with special characters: the fast signal carries them as typed, the v2 and v1 signals an ASCII spelling (`Gruesse` for `Grüße`), because the firmware that depends on them has no glyphs for anything else. Firmware 1.3 shows the special characters; firmware 1.1 and 1.2 need that update for them. See [Characters in texts](characters.md).
+
 The firmware version is the start of the text an empty Blinkenstar scrolls after power-up, for example `v1.1`.
 
 ## The dialog
@@ -53,7 +55,7 @@ The byte-level reference is [`docs/transfer-protocol.md`](https://github.com/Ste
 | [`src/Components/rightMenu/useTransferDialog.ts`](../src/Components/rightMenu/useTransferDialog.ts), [`TransferDialog.tsx`](../src/Components/rightMenu/TransferDialog.tsx) | dialog state, hint and `Done` button |
 | [`modemFast.test.js`](../modemFast.test.js), [`src/Services/transferProgress.test.js`](../src/Services/transferProgress.test.js) | unit tests |
 
-`modem.ts` and `modemLegacy.ts` produce the v2 and v1 signals and are unchanged apart from sharing the entry encoding with the fast signal.
+`modem.ts` and `modemLegacy.ts` produce the v2 and v1 signals. `Modem.encodeAnimation()` builds the bytes of one entry for all three signals; with `compatible` it spells a text in ASCII, which is what the v2 and v1 signals send.
 
 ## Checking a change
 

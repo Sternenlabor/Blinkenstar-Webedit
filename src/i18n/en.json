@@ -38,7 +38,9 @@
         "delay": "Delay in Seconds",
         "repeat": "Number of loops (0=infinite)",
         "rtl": "right To left",
-        "livePreview": "live Preview"
+        "livePreview": "live Preview",
+        "specialCharacters": "Special characters",
+        "specialCharactersHint": "Special characters need Blinkenstar firmware 1.3 or later. Firmware 1.0 and older shows: {{fallback}}"
     },
     "pixelEditor": {
         "name": "Label",

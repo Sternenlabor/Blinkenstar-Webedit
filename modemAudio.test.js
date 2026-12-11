@@ -21,6 +21,9 @@ function loadModems() {
     compile('src/Services/modemLegacy.ts', path.join(serviceDir, 'modemLegacy.js'))
     compile('src/Services/audioSamples.ts', path.join(serviceDir, 'audioSamples.js'))
     compile('src/animationOrder.ts', path.join(outDir, 'src', 'animationOrder.js'))
+    // The modems turn text into bytes with the character set in font.ts and font.json.
+    compile('src/font.ts', path.join(outDir, 'src', 'font.js'))
+    fs.copyFileSync(path.join(__dirname, 'src', 'font.json'), path.join(outDir, 'src', 'font.json'))
 
     const Modem = require(path.join(serviceDir, 'modem.js')).default
     const ModemLegacy = require(path.join(serviceDir, 'modemLegacy.js')).default

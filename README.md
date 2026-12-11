@@ -83,6 +83,10 @@ For local tests without MySQL, start the API with `BLINKENSTAR_DB_DSN=sqlite:/pa
 
 The editor offers its library to in-browser AI agents through WebMCP: agents can list, create, edit, reorder and delete animations and open the transfer dialog. Tools, browser requirements and the origin trial setup are described in [docs/webmcp.md](docs/webmcp.md).
 
+## Characters in texts
+
+Since version 1.5.0 a text can contain umlauts, accented letters and a few symbols such as `ä`, `Ü`, `ß`, `é`, `ñ`, `€` and `♥`. They can be typed, pasted or picked from a row below the text field, and Blinkenstar firmware 1.3 shows them. Older firmware receives an ASCII spelling of the same text (`Gruesse` for `Grüße`) in the same transfer. Details are in [docs/characters.md](docs/characters.md).
+
 ## Transfer
 
 The library reaches the Blinkenstar as sound through an audio cable. Since version 1.4.0 the editor plays a fast signal for Blinkenstar firmware 1.1 and later, followed by the signals older firmware understands, so nobody has to choose a protocol. Firmware 1.1 has a full library after about half a minute instead of more than three minutes and needs far less volume. The transfer dialog says when a current Blinkenstar is done and offers a `Done` button for the rest of the playback. Details are in [docs/transfer.md](docs/transfer.md).
