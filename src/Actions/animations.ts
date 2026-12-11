@@ -65,12 +65,18 @@ export const addAnimations = createAction('ADD_ANIMATIONS', async (animations: A
     return normalized
 })
 
-/** Update an existing animation (and persist) */
-export const updateAnimation = createAction('UPDATE_ANIMATION', async (animation: Animation, uid: string) => {
+/**
+ * Update an existing animation (and persist).
+ * The payload stays synchronous: the editors' text fields are controlled by the store, and a promise payload
+ * would update them only after the save, which moves the caret to the end. The remote save runs in the background.
+ */
+export const updateAnimation = createAction('UPDATE_ANIMATION', (animation: Animation, uid: string) => {
     const updated = normalizeAnimation({ ...animation, modifiedAt: Date.now() })
     localStorage.setItem(`animation:${updated.id}`, JSON.stringify(updated))
     if (uid) {
-        await saveAnimationsToRemote(uid, Map<string, Animation>([[updated.id, updated]]))
+        saveAnimationsToRemote(uid, Map<string, Animation>([[updated.id, updated]])).catch((error) => {
+            console.warn('Failed to save animation remotely', error)
+        })
     }
     return updated
 })
