@@ -11,3 +11,9 @@
     # …then rewrite it to /index.html
     RewriteRule ^.*$ /index.html [L]
 </IfModule>
+
+<IfModule mod_headers.c>
+    # WebMCP: keep the page origin-keyed and let same-origin documents register tools (docs/webmcp.md).
+    Header always set Origin-Agent-Cluster "?1"
+    Header always set Permissions-Policy "tools=(self)"
+</IfModule>

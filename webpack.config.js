@@ -19,6 +19,12 @@ const __DEV__ = nodeEnv !== 'production'
 
 const clientApiUrl = process.env.API_URL || '/api'
 
+// Same WebMCP response headers as src/.htaccess, so local tests match production.
+const webMcpHeaders = {
+    'Origin-Agent-Cluster': '?1',
+    'Permissions-Policy': 'tools=(self)'
+}
+
 // Use "source-map" (without the leading '#') which is the valid devtool value in webpack 5.
 const devtool = __DEV__ ? 'source-map' : false
 
@@ -103,5 +109,8 @@ module.exports = {
         ]
     },
     plugins,
-    devtool
+    devtool,
+    devServer: {
+        headers: webMcpHeaders
+    }
 }

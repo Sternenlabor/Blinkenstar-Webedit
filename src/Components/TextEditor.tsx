@@ -1,6 +1,5 @@
 import React, { useState, useCallback, Node, ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import font from 'font'
 import Box from '@mui/material/Box'
 import Divider from '@mui/material/Divider'
 import TextField from '@mui/material/TextField'
@@ -14,6 +13,7 @@ import AnimationDownloadButton from './editor/AnimationDownloadButton'
 import EditorPanel from './editor/EditorPanel'
 import EditorSliderRow from './editor/EditorSliderRow'
 import editorSpacing from './editor/editorSpacing'
+import { sanitizeAnimationText } from '../textSanitizer'
 
 const style = {
     sliderLabel: {
@@ -32,28 +32,11 @@ export default function TextEditor({ animation, onUpdate, onShare }: Props): Nod
     const { t } = useTranslation()
     const [livePreview, setLivePreview] = useState<boolean>(true)
 
-    const deUmlaut = useCallback((value: string): string => {
-        return value
-            .replace(/ä/g, 'ae')
-            .replace(/ö/g, 'oe')
-            .replace(/ü/g, 'ue')
-            .replace(/Ä/g, 'Ae')
-            .replace(/Ö/g, 'Oe')
-            .replace(/Ü/g, 'Ue')
-            .replace(/ß/g, 'ss')
-    }, [])
-
     const handleChange = useCallback(
         (prop: string, e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-            let value = deUmlaut(e.target.value)
-            value = value
-                .split('')
-                .filter((c) => font[c.charCodeAt(0)])
-                .join('')
-                .substring(0, 200)
-            onUpdate({ ...animation, [prop]: value })
+            onUpdate({ ...animation, [prop]: sanitizeAnimationText(e.target.value) })
         },
-        [animation, onUpdate, deUmlaut]
+        [animation, onUpdate]
     )
 
     const handleSpeedChange = useCallback(

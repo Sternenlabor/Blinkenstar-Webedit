@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { ThemeProvider, createTheme, useTheme } from '@mui/material/styles'
 import useMediaQuery from '@mui/material/useMediaQuery'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import AppBar from '@mui/material/AppBar'
 import Box from '@mui/material/Box'
 import Toolbar from '@mui/material/Toolbar'
@@ -17,6 +17,7 @@ import RightMenu from './RightMenu'
 import { getActiveView, getCurrentAnimationId } from './app/routeState'
 import type { AppView } from './app/routeState'
 import useSharedAnimationImport from './app/useSharedAnimationImport'
+import { setWebMcpNavigator } from 'Services/webmcp/editorRuntime'
 
 // Custom MUI theme...
 const customTheme = createTheme({
@@ -52,10 +53,13 @@ function AppLayout(): Node {
     const [drawerOpen, setDrawerOpen] = useState<boolean>(isDesktop)
     const animations = useSelector((state) => state.animations)
     const location = useLocation()
+    const navigate = useNavigate()
 
     useEffect(() => {
         setDrawerOpen(isDesktop)
     }, [isDesktop])
+
+    useEffect(() => setWebMcpNavigator(navigate), [navigate])
 
     const activeView: AppView = getActiveView(location.pathname)
     const currentAnimationId = getCurrentAnimationId(location.pathname, activeView)

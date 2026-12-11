@@ -1,4 +1,4 @@
-import React, { useState, useCallback, Node } from 'react';
+import React, { useState, useCallback, useEffect, Node } from 'react';
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { range } from 'lodash'
@@ -12,6 +12,7 @@ import AuthDialog from './AuthDialog'
 import TransferDialog from './rightMenu/TransferDialog'
 import useTransferDialog from './rightMenu/useTransferDialog'
 import { logout } from 'Actions/auth'
+import { setWebMcpTransferDialogOpener } from 'Services/webmcp/editorRuntime'
 
 const githubRepositoryUrl = 'https://github.com/Sternenlabor/Blinkenstar'
 
@@ -31,6 +32,9 @@ export default function RightMenu(): Node {
     const { closeTransferDialog, confirmTransfer, isTransferring, openTransferDialog, transferOpen, transferProgress } = useTransferDialog(animations)
 
     const transferStatus = t('transfer_dialog.transferring_status', { progress: Math.round(transferProgress) })
+
+    // The prepare_transfer WebMCP tool only opens this dialog; the user still starts the transfer.
+    useEffect(() => setWebMcpTransferDialogOpener(openTransferDialog), [openTransferDialog])
 
     const handleLogout = useCallback(() => {
         dispatch(logout())

@@ -1924,6 +1924,13 @@
   dependencies:
     "@types/node" "*"
 
+"@w3c/webmcp-polyfill@0.2.2":
+  version "0.2.2"
+  resolved "https://registry.yarnpkg.com/@w3c/webmcp-polyfill/-/webmcp-polyfill-0.2.2.tgz#9063ef630b48968e7e79cf485cdddf371c0fb59f"
+  integrity sha512-mlhBFVDF78JQmcuRcBe7MzCZcKmtrvA+IsPHv3KJGEzHD8PAZBBuE1LMDWhdDFy2uag1wT2mv7kAHxVjxhueYQ==
+  dependencies:
+    webmcp-types "^0.2.1"
+
 "@webassemblyjs/ast@1.14.1", "@webassemblyjs/ast@^1.14.1":
   version "1.14.1"
   resolved "https://registry.yarnpkg.com/@webassemblyjs/ast/-/ast-1.14.1.tgz#a9f6a07f2b03c95c8d38c4536a1fdfb521ff55b6"
@@ -5263,6 +5270,11 @@ wbuf@^1.7.3:
   integrity sha512-O84QOnr0icsbFGLS0O3bI5FswxzRr8/gHwWkDlQFskhSPryQXvrTMxjxGP4+iWYoauLoBvfDpkrOauZ+0iZpDA==
   dependencies:
     minimalistic-assert "^1.0.0"
+
+webmcp-types@^0.2.1:
+  version "0.2.1"
+  resolved "https://registry.yarnpkg.com/webmcp-types/-/webmcp-types-0.2.1.tgz#5e06cdf9e5e6b2178e414b386e0e185fd4d47f12"
+  integrity sha512-KhOslVjfP4Oy8QvRPrsSppxiBTs3NyLU2qFPR/IWdwtsxol/o5eOj5TZQf+DXLwmz1bTQ7AliRBAVxZS0MrJWg==
 
 webpack-cli@^7.0.2:
   version "7.0.2"

@@ -62,6 +62,10 @@ Deploy the contents of the `public` directory to your web server.
 
 Deploy your PHP API scripts (in the `/api` directory) on your LAMP stack. Confirm that your database is properly set up and that your Apache (or similar) server is configured to serve these scripts (including any URL rewriting if desired).
 
+## WebMCP
+
+The editor offers its library to in-browser AI agents through WebMCP: agents can list, create, edit, reorder and delete animations and open the transfer dialog. Tools, browser requirements and the origin trial setup are described in [docs/webmcp.md](docs/webmcp.md).
+
 ## Database Setup
 
 Refer to the SQL documentation (provided separately) for instructions on how to create your database and initialize the tables.

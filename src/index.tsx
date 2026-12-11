@@ -11,6 +11,7 @@ import './vendor'
 
 import reducer from 'Reducer'
 import { loggedIn } from './Actions/auth'
+import { startWebMcp } from 'Services/webmcp'
 
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import App from 'Components/App'
@@ -23,6 +24,9 @@ export const store = createStore(
     reducer,
     compose(applyMiddleware(reduxPromise), window.__REDUX_DEVTOOLS_EXTENSION__ ? window.__REDUX_DEVTOOLS_EXTENSION__() : (f) => f)
 )
+
+// Register WebMCP tools before DOMContentLoaded so browser agents wait for them (see docs/webmcp.md).
+void startWebMcp(store)
 
 function renderApp(rootElement: HTMLElement) {
     const root = ReactDOM.createRoot(rootElement)

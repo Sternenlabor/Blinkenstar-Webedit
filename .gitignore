@@ -41,3 +41,6 @@ npm-shrinkwrap.json
 
 .firebase/
 docs/superpowers/
+
+# Temporary test build output
+.tmp-*/

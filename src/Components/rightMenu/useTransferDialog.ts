@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Map } from 'immutable';
 import type { Animation } from 'Reducer'
 import transfer from 'Services/flash'
@@ -7,7 +7,7 @@ type TransferDialogState = {
     closeTransferDialog: (() => void),
     confirmTransfer: (() => void),
     isTransferring: boolean,
-    openTransferDialog: (() => void),
+    openTransferDialog: (() => boolean),
     transferOpen: boolean,
     transferProgress: number
 };
@@ -17,12 +17,19 @@ export default function useTransferDialog(animations: Map<string, Animation>): T
     const [transferProgress, setTransferProgress] = useState<number>(0)
     const [isTransferring, setIsTransferring] = useState<boolean>(false)
 
-    const openTransferDialog = useCallback(() => {
-        if (animations.size > 0) {
-            setTransferProgress(0)
-            setTransferOpen(true)
+    // A ref keeps the callback current when WebMCP opens the dialog right after adding an animation.
+    const animationCountRef = useRef<number>(animations.size)
+    animationCountRef.current = animations.size
+
+    const openTransferDialog = useCallback((): boolean => {
+        if (animationCountRef.current === 0) {
+            return false
         }
-    }, [animations.size])
+
+        setTransferProgress(0)
+        setTransferOpen(true)
+        return true
+    }, [])
 
     const closeTransferDialog = useCallback(() => {
         if (isTransferring) {
