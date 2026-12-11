@@ -85,7 +85,7 @@ The editor offers its library to in-browser AI agents through WebMCP: agents can
 
 ## Blinkenstar memory
 
-The Blinkenstar stores up to 7,936 bytes of texts and animations in 32-byte pages. The editor calculates the size of the whole library the way the firmware stores it and refuses new entries, longer texts or extra frames that would not fit. The warning shows the free memory and how long a smaller text or animation may still be. Details are in [docs/storage.md](docs/storage.md).
+The Blinkenstar stores up to 7,936 bytes of texts and animations in 32-byte pages. The editor calculates the size of the whole library the way the firmware stores it and refuses new entries, longer texts or extra frames that would not fit. The transfer dialog shows the used memory and blocks a library that is already too big. The warning shows the free memory and how long a smaller text or animation may still be. Details are in [docs/storage.md](docs/storage.md).
 
 ## Database Setup
 

@@ -23,7 +23,12 @@
         "too_long": "„{{name}}“ ist zu lang für den Blinkenstar: Ein einzelner Eintrag darf höchstens {{maxBytes, number}} Byte groß sein, also höchstens {{maxFrames}} Bilder haben.",
         "hint_smaller": "Kleinere Animationen oder Texte passen noch: Texte mit bis zu {{chars}} Zeichen oder Animationen mit bis zu {{frames}} Bildern.",
         "hint_free_up": "Lösche oder kürze andere Animationen oder Texte, um Platz zu schaffen.",
-        "close": "Schließen"
+        "close": "Schließen",
+        "usage": "Speicher auf dem Blinkenstar: {{used, number}} von {{total, number}} Byte belegt.",
+        "transfer_title": "Die Bibliothek ist zu groß für den Blinkenstar",
+        "transfer_overflow_one": "Sie braucht {{used, number}} Byte, der Blinkenstar fasst aber nur {{total, number}} Byte. Der letzte Eintrag der Liste (Nr. {{position}}) würde fehlen oder unvollständig ankommen.",
+        "transfer_overflow_other": "Sie braucht {{used, number}} Byte, der Blinkenstar fasst aber nur {{total, number}} Byte. Die letzten {{count}} Einträge der Liste ab Nr. {{position}} würden fehlen oder unvollständig ankommen.",
+        "transfer_hint": "Gib mindestens {{over, number}} Byte frei, indem du Animationen oder Texte löschst oder kürzt, und übertrage dann erneut."
     },
     "textEditor": {
         "name": "Name des Textes",

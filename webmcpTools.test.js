@@ -275,3 +275,16 @@ test('prepare_transfer only opens the dialog and asks the user to start the tran
     assert.equal(nothingToSend.ok, false)
     assert.equal(empty.calls.transferOpened, 0)
 })
+
+test('prepare_transfer refuses a library that is too big for the Blinkenstar memory', async () => {
+    // 249 one-page texts are one page more than the 248 pages of the Blinkenstar.
+    const texts = Array.from({ length: 249 }, (_, index) => textAnimation(`t-${index}`, 'x', { sortOrder: index }))
+    const { run, calls } = setup({ animations: texts })
+
+    const result = await run('prepare_transfer')
+    assert.equal(result.ok, false)
+    assert.match(result.error, /needs 7968 bytes, but the Blinkenstar holds only 7936/)
+    assert.match(result.error, /from position 248 \(0-based\)/)
+    assert.match(result.error, /Free at least 32 bytes/)
+    assert.equal(calls.transferOpened, 0)
+})

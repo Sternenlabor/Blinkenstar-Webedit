@@ -2,7 +2,7 @@ import type { Animation, State } from '../../Reducer'
 import { MAX_ANIMATIONS } from '../../variables'
 import { MAX_EDITOR_TEXT_LENGTH } from '../../textSanitizer'
 import { moveAnimation } from '../../animationOrder'
-import { MAX_ENTRY_FRAMES, MAX_ENTRY_PAYLOAD_BYTES, checkStorage, getStorageUsage } from '../../storageCapacity'
+import { MAX_ENTRY_FRAMES, MAX_ENTRY_PAYLOAD_BYTES, checkStorage, getStorageUsage, getTransferOverflow } from '../../storageCapacity'
 import { getDisplayAnimations } from '../../Components/menu/menuLibrary'
 import { getActiveView, getCurrentAnimationId as getRouteAnimationId } from '../../Components/app/routeState'
 import { MAX_PIXEL_FRAMES, applyFrames, applySettings, describeAnimation, describeFrames, readName, readText } from './animationInput'
@@ -267,6 +267,16 @@ export function createToolHandlers(port: EditorPort): Record<string, ToolHandler
             const animationCount = port.getState().animations.size
             if (animationCount === 0) {
                 throw new Error('The library is empty. Create an animation first.')
+            }
+
+            // The dialog blocks the transfer of a library that is too big, so tell the agent what has to go.
+            const overflow = getTransferOverflow(port.getState().animations)
+            if (overflow) {
+                throw new Error(
+                    `The library needs ${overflow.usedBytes} bytes, but the Blinkenstar holds only ${overflow.totalBytes}. ` +
+                        `Entries from position ${overflow.firstDroppedPosition - 1} (0-based) on would be missing. ` +
+                        `Free at least ${overflow.overBytes} bytes by deleting or shortening animations, then try again.`
+                )
             }
 
             const dialogOpened = port.openTransferDialog()

@@ -1,5 +1,5 @@
 import { MAX_ENTRY_FRAMES, MAX_ENTRY_PAYLOAD_BYTES } from '../../storageCapacity'
-import type { StorageNotice } from '../../storageCapacity'
+import type { StorageNotice, StorageUsage, TransferOverflow } from '../../storageCapacity'
 
 type Translate = (key: string, options?: Record<string, unknown>) => string
 
@@ -46,4 +46,23 @@ export function getStorageNoticeText(notice: StorageNotice, t: Translate): Stora
             : t('storage_notice.hint_free_up')
 
     return { title: t('storage_notice.title'), message, hint }
+}
+
+/** One line for the transfer dialog with the memory the library takes on the Blinkenstar. */
+export function getStorageUsageText(usage: StorageUsage, t: Translate): string {
+    return t('storage_notice.usage', { used: usage.usedBytes, total: usage.totalBytes })
+}
+
+/** Explains why a library that is too big cannot be transferred and how much has to go. */
+export function getTransferOverflowText(overflow: TransferOverflow, t: Translate): StorageNoticeText {
+    return {
+        title: t('storage_notice.transfer_title'),
+        message: t('storage_notice.transfer_overflow', {
+            used: overflow.usedBytes,
+            total: overflow.totalBytes,
+            count: overflow.droppedCount,
+            position: overflow.firstDroppedPosition
+        }),
+        hint: t('storage_notice.transfer_hint', { over: overflow.overBytes })
+    }
 }

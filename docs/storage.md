@@ -29,7 +29,8 @@ The logic lives in [`src/storageCapacity.ts`](../src/storageCapacity.ts), the co
 - **New text or animation, JSON upload, gallery copy, shared link:** entries that do not fit are not added. A multi-file upload keeps the files that fit, in their order, and still takes smaller files after a refused one.
 - **Typing a text:** a text that grows too long is cut to the longest length that still fits.
 - **Editing an animation:** a new or copied frame that needs another page is dropped when no page is free.
-- **WebMCP:** `create_text_animation`, `create_pixel_animation` and `update_animation` return `ok: false` with the free memory, and `list_animations` reports the used and free bytes.
+- **Transfer dialog:** it always shows the memory the library uses. A library that is already too big (from before version 1.3.0, or after the local and the server library were merged at login) cannot be transferred: the dialog names how many entries, from which position on, would be missing and how many bytes have to be freed, and disables the transfer button. The firmware would store the entry that crosses the memory end only partly and drop all later ones.
+- **WebMCP:** `create_text_animation`, `create_pixel_animation` and `update_animation` return `ok: false` with the free memory, `prepare_transfer` refuses a library that is too big, and `list_animations` reports the used and free bytes.
 
 A change that does not need more pages than before is always allowed, so a library that is already too full can still be edited and shrunk.
 
@@ -40,3 +41,7 @@ A snackbar at the bottom ([`StorageNoticeSnackbar`](../src/Components/storage/St
 ![Storage warning after opening a shared 20-frame animation with only 64 bytes left](images/storage-notice.jpg)
 
 *Screenshot of the local dev server (`npm run dev`), 11 December 2026: a library of 246 entries with two free pages, then a shared link with a 20-frame animation. The editor UI is currently fixed to English.*
+
+![Transfer dialog blocking a library that needs 8,224 of 7,936 bytes](images/storage-transfer-blocked.jpg)
+
+*Screenshot of the local dev server, 11 December 2026: a library of 252 entries (257 pages) in the transfer dialog. Entry no. 244 is the first that would not arrive complete.*

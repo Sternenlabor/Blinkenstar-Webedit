@@ -13,6 +13,8 @@ import TransferDialog from './rightMenu/TransferDialog'
 import useTransferDialog from './rightMenu/useTransferDialog'
 import { logout } from 'Actions/auth'
 import { setWebMcpTransferDialogOpener } from 'Services/webmcp/editorRuntime'
+import { getStorageUsage, getTransferOverflow } from '../storageCapacity'
+import { getStorageUsageText, getTransferOverflowText } from './storage/storageNoticeText'
 
 const githubRepositoryUrl = 'https://github.com/Sternenlabor/Blinkenstar'
 
@@ -41,6 +43,7 @@ export default function RightMenu(): Node {
     }, [dispatch])
 
     const flashInstructions = range(4).map((index) => `${index + 1}. ${t(`transfer_dialog.instructions${index}`)}`)
+    const transferOverflow = getTransferOverflow(animations)
 
     return (
         <Stack direction="row" spacing={1} sx={{ alignSelf: 'center' }}>
@@ -88,6 +91,8 @@ export default function RightMenu(): Node {
                 onConfirm={confirmTransfer}
                 progress={transferProgress}
                 statusText={transferStatus}
+                storageUsage={getStorageUsageText(getStorageUsage(animations), t)}
+                storageError={transferOverflow ? getTransferOverflowText(transferOverflow, t) : null}
                 submitLabel={t('transfer_dialog.transfer')}
                 title={t('transfer_dialog.title')}
             />

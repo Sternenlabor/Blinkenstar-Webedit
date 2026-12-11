@@ -23,7 +23,12 @@
         "too_long": "“{{name}}” is too long for the Blinkenstar: a single entry can hold at most {{maxBytes, number}} bytes, that is {{maxFrames}} frames.",
         "hint_smaller": "Smaller animations or texts still fit: texts with up to {{chars}} characters or animations with up to {{frames}} frames.",
         "hint_free_up": "Delete or shorten other animations or texts to make room.",
-        "close": "Close"
+        "close": "Close",
+        "usage": "Memory on the Blinkenstar: {{used, number}} of {{total, number}} bytes used.",
+        "transfer_title": "The library is too big for the Blinkenstar",
+        "transfer_overflow_one": "It needs {{used, number}} bytes, but the Blinkenstar only holds {{total, number}} bytes. The last entry in the list (no. {{position}}) would be missing or arrive incomplete.",
+        "transfer_overflow_other": "It needs {{used, number}} bytes, but the Blinkenstar only holds {{total, number}} bytes. The last {{count}} entries in the list, from no. {{position}} on, would be missing or arrive incomplete.",
+        "transfer_hint": "Free at least {{over, number}} bytes by deleting or shortening animations or texts, then transfer again."
     },
     "textEditor": {
         "name": "Label",

@@ -1,6 +1,7 @@
 import type { Animation } from 'Reducer'
 import { MAX_EDITOR_TEXT_LENGTH } from './textSanitizer'
 import { MAX_ANIMATION_FRAMES } from './variables'
+import { sortAnimationsByOrder } from './animationOrder'
 
 /*
  * Mirrors the EEPROM layout of the Blinkenstar firmware (firmware/lib/Storage/Storage.cpp and
@@ -39,6 +40,16 @@ export type StorageCheck = {
     // Longest text and most frames the candidate may have in the space it can use.
     maxTextLength: number
     maxFrames: number
+}
+
+export type TransferOverflow = {
+    usedBytes: number
+    totalBytes: number
+    // Bytes that have to be freed before the library fits.
+    overBytes: number
+    // 1-based position in the transfer order of the first entry that would not arrive complete.
+    firstDroppedPosition: number
+    droppedCount: number
 }
 
 export type StorageNoticeKind = 'add' | 'import' | 'text' | 'pixel' | 'tooLong'
@@ -137,6 +148,32 @@ export function checkStorage(library: Library, candidate: Animation): StorageChe
         freeBytes: freePages * STORAGE_PAGE_BYTES,
         totalBytes: STORAGE_TOTAL_BYTES,
         ...getEntryLimits(availablePages)
+    }
+}
+
+/**
+ * Checks the whole library in transfer order. The firmware writes entries one after the other: the one that
+ * crosses the end of the memory is stored only partly and every later one is dropped. Returns null if all fit.
+ */
+export function getTransferOverflow(library: Library): TransferOverflow | null {
+    const ordered = sortAnimationsByOrder(toArray(library))
+    let pages = 0
+    const firstDropped = ordered.findIndex((animation) => {
+        pages += getStoragePages(animation)
+        return pages > STORAGE_DATA_PAGES
+    })
+
+    if (firstDropped === -1) {
+        return null
+    }
+
+    const usedBytes = usedPages(ordered) * STORAGE_PAGE_BYTES
+    return {
+        usedBytes,
+        totalBytes: STORAGE_TOTAL_BYTES,
+        overBytes: usedBytes - STORAGE_TOTAL_BYTES,
+        firstDroppedPosition: firstDropped + 1,
+        droppedCount: ordered.length - firstDropped
     }
 }
 

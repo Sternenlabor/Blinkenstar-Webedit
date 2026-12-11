@@ -16,7 +16,7 @@ The code lives in [`src/Services/webmcp/`](../src/Services/webmcp/). `startWebMc
 | `update_animation` | | Changes only the given fields: `name`, `text` (texts), `frames` (pixel animations, replaces all frames), `speed`, `delay`, `repeat`, `direction` (texts). |
 | `move_animation` | | Moves an animation to a new position; the Blinkenstar plays them in this order. |
 | `delete_animation` | `consequentialHint` | Deletes an animation, including the server copy. Agents must ask the user first. |
-| `prepare_transfer` | | Opens the transfer dialog and returns `userActionRequired: true`. The audio transfer only starts when the user clicks "Transfer". |
+| `prepare_transfer` | | Opens the transfer dialog and returns `userActionRequired: true`. The audio transfer only starts when the user clicks "Transfer". Refuses a library that is too big for the Blinkenstar memory. |
 
 All tools set `untrustedContentHint: true`, because their results contain names and texts written by users. Settings use the editor slider ranges: `speed` 0–15, `delay` 0–7.5 s in 0.5 steps, `repeat` 0–15 (0 = endless).
 

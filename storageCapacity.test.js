@@ -13,6 +13,7 @@ function loadStorageModules() {
         'src/textSanitizer.ts',
         'src/font.ts',
         'src/variables.ts',
+        'src/animationOrder.ts',
         'src/Components/storage/storageNoticeText.ts'
     ]
 
@@ -197,12 +198,39 @@ test('the notice text names the free memory and the hint for smaller entries', (
     assert.match(noticeText.getStorageNoticeText(unnamed, t).message, /^storage_notice\.import_count\{.*"count":2/)
 })
 
+test('the transfer check finds the entry at the memory end in transfer order', () => {
+    assert.equal(capacity.getTransferOverflow(libraryWithFreePages(0)), null)
+
+    // The transfer order follows sortOrder, not the order in the library: "early" goes first, "late" last.
+    const fillers = libraryWithFreePages(1).map((animation, index) => ({ ...animation, sortOrder: index + 2 }))
+    const library = [...fillers, pixel('late', 20, { sortOrder: 999 }), text('early', 'Hi', { sortOrder: 0 })]
+    const overflow = capacity.getTransferOverflow(library)
+
+    // 1 + 247 pages fill the memory exactly, so "late" (6 pages) at position 249 crosses its end: 192 bytes too many.
+    assert.deepEqual(overflow, { usedBytes: 254 * 32, totalBytes: 7936, overBytes: 192, firstDroppedPosition: 249, droppedCount: 1 })
+})
+
+test('the transfer warning names the overflow and the bytes to free', () => {
+    const t = (key, options = {}) => `${key}${JSON.stringify(options)}`
+    const overflow = { usedBytes: 8128, totalBytes: 7936, overBytes: 192, firstDroppedPosition: 240, droppedCount: 10 }
+    const text = noticeText.getTransferOverflowText(overflow, t)
+
+    assert.equal(text.title, 'storage_notice.transfer_title{}')
+    assert.equal(text.message, 'storage_notice.transfer_overflow{"used":8128,"total":7936,"count":10,"position":240}')
+    assert.equal(text.hint, 'storage_notice.transfer_hint{"over":192}')
+    assert.equal(
+        noticeText.getStorageUsageText({ usedBytes: 64, totalBytes: 7936, freeBytes: 7872 }, t),
+        'storage_notice.usage{"used":64,"total":7936}'
+    )
+})
+
 test('both languages carry every storage notice text', () => {
     const en = require('./src/i18n/en.json').storage_notice
     const de = require('./src/i18n/de.json').storage_notice
 
     assert.deepEqual(Object.keys(de).sort(), Object.keys(en).sort())
-    for (const key of ['title', 'add', 'add_new', 'import', 'import_count', 'text', 'pixel', 'too_long', 'hint_smaller', 'hint_free_up']) {
+    const keys = ['title', 'add', 'add_new', 'import', 'import_count', 'text', 'pixel', 'too_long', 'hint_smaller', 'hint_free_up']
+    for (const key of [...keys, 'usage', 'transfer_title', 'transfer_overflow_one', 'transfer_overflow_other', 'transfer_hint']) {
         assert.ok(en[key], `en.storage_notice.${key} is missing`)
     }
 })
