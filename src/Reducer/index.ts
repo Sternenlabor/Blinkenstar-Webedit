@@ -1,6 +1,7 @@
 import { handleActions } from 'redux-actions'
 import { Map, List } from 'immutable'
 import { normalizeAnimation } from '../animationNormalization'
+import type { StorageNotice } from '../storageCapacity'
 
 export type Animation = {
     id: string,
@@ -32,7 +33,9 @@ export type State = {
     admin: boolean,
     animations: Map<string, Animation>,
     gallery: Map<string, Animation>,
-    adminGallery: Map<string, Animation>
+    adminGallery: Map<string, Animation>,
+    // The latest "not enough memory on the Blinkenstar" warning, shown as a snackbar.
+    storageNotice: (StorageNotice & { id: number }) | null
 };
 
 // Previously animations where stored in one, big localStore value which was
@@ -77,7 +80,8 @@ const initialState: State = {
     admin: false,
     animations: initialAnimations,
     gallery: Map<string, Animation>(),
-    adminGallery: Map<string, Animation>()
+    adminGallery: Map<string, Animation>(),
+    storageNotice: null
 }
 
 export default handleActions(
@@ -206,6 +210,16 @@ export default handleActions(
             }
         },
 
+        // Storage warning
+        SHOW_STORAGE_NOTICE: (state: State, { payload }) => ({
+            ...state,
+            storageNotice: payload
+        }),
+        HIDE_STORAGE_NOTICE: (state: State) => ({
+            ...state,
+            storageNotice: null
+        }),
+
         // Authentication
         LOGIN: (state: State, { payload }) => ({
             ...state,
@@ -222,7 +236,8 @@ export default handleActions(
                 admin: false,
                 animations: Map<string, Animation>(),
                 gallery: Map<string, Animation>(),
-                adminGallery: Map<string, Animation>()
+                adminGallery: Map<string, Animation>(),
+                storageNotice: null
             }
         },
 
@@ -234,7 +249,8 @@ export default handleActions(
                 admin: false,
                 animations: Map<string, Animation>(),
                 gallery: Map<string, Animation>(),
-                adminGallery: Map<string, Animation>()
+                adminGallery: Map<string, Animation>(),
+                storageNotice: null
             }
         }
     },

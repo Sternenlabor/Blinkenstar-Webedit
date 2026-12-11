@@ -2,6 +2,7 @@ import type { Animation, State } from '../../Reducer'
 import { MAX_ANIMATIONS } from '../../variables'
 import { MAX_EDITOR_TEXT_LENGTH } from '../../textSanitizer'
 import { moveAnimation } from '../../animationOrder'
+import { MAX_ENTRY_FRAMES, MAX_ENTRY_PAYLOAD_BYTES, checkStorage, getStorageUsage } from '../../storageCapacity'
 import { getDisplayAnimations } from '../../Components/menu/menuLibrary'
 import { getActiveView, getCurrentAnimationId as getRouteAnimationId } from '../../Components/app/routeState'
 import { MAX_PIXEL_FRAMES, applyFrames, applySettings, describeAnimation, describeFrames, readName, readText } from './animationInput'
@@ -93,7 +94,30 @@ export function createToolHandlers(port: EditorPort): Record<string, ToolHandler
         }
     }
 
+    // Same memory check as the editor: the Blinkenstar silently drops whatever does not fit into its EEPROM.
+    const ensureStorage = (animation: Animation) => {
+        const check = checkStorage(port.getState().animations, animation)
+        if (check.fits) {
+            return
+        }
+
+        const kind = animation.type === 'text' ? 'text' : 'animation'
+        if (check.tooLong) {
+            throw new Error(
+                `This ${kind} is too long: one entry may hold at most ${MAX_ENTRY_PAYLOAD_BYTES} bytes (${MAX_ENTRY_FRAMES} frames).`
+            )
+        }
+
+        throw new Error(
+            `Not enough memory on the Blinkenstar: this ${kind} needs ${check.requiredBytes} bytes, ` +
+                `but only ${check.freeBytes} of ${check.totalBytes} bytes are free. ` +
+                `It would fit with up to ${check.maxTextLength} characters or ${check.maxFrames} frames. ` +
+                'Shorten it, or delete or shorten other animations first.'
+        )
+    }
+
     const create = async (animation: Animation, input: ToolInput, warnings: string[]): Promise<ToolResult> => {
+        ensureStorage(animation)
         const saved = await port.addAnimation(animation)
         const opened = input.open !== false
         if (opened) {
@@ -118,6 +142,7 @@ export function createToolHandlers(port: EditorPort): Record<string, ToolHandler
                 loggedIn: Boolean(state.uid),
                 count: animations.length,
                 limits: { maxAnimations: MAX_ANIMATIONS, maxPixelFrames: MAX_PIXEL_FRAMES, maxTextLength: MAX_EDITOR_TEXT_LENGTH },
+                storage: getStorageUsage(state.animations),
                 animations
             }
         }),
@@ -193,6 +218,7 @@ export function createToolHandlers(port: EditorPort): Record<string, ToolHandler
                 animation = { ...animation, name: readName(input.name, animation.type, warnings) }
             }
             animation = applySettings(animation, input, warnings)
+            ensureStorage(animation)
 
             const saved = await port.updateAnimation(animation)
             return { ok: true, animation: describe(saved, true), changed, warnings }

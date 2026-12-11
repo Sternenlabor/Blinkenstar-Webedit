@@ -83,6 +83,10 @@ For local tests without MySQL, start the API with `BLINKENSTAR_DB_DSN=sqlite:/pa
 
 The editor offers its library to in-browser AI agents through WebMCP: agents can list, create, edit, reorder and delete animations and open the transfer dialog. Tools, browser requirements and the origin trial setup are described in [docs/webmcp.md](docs/webmcp.md).
 
+## Blinkenstar memory
+
+The Blinkenstar stores up to 7,936 bytes of texts and animations in 32-byte pages. The editor calculates the size of the whole library the way the firmware stores it and refuses new entries, longer texts or extra frames that would not fit. The warning shows the free memory and how long a smaller text or animation may still be. Details are in [docs/storage.md](docs/storage.md).
+
 ## Database Setup
 
 Refer to the SQL documentation (provided separately) for instructions on how to create your database and initialize the tables.

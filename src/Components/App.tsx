@@ -19,6 +19,7 @@ import type { AppView } from './app/routeState'
 import useSharedAnimationImport from './app/useSharedAnimationImport'
 import useSidebarWidth from './app/useSidebarWidth'
 import SidebarResizeHandle from './app/SidebarResizeHandle'
+import StorageNoticeSnackbar from './storage/StorageNoticeSnackbar'
 import { setWebMcpNavigator } from 'Services/webmcp/editorRuntime'
 
 // Custom MUI theme...
@@ -126,6 +127,8 @@ function AppLayout(): Node {
                 <Toolbar />
                 <Outlet />
             </Box>
+
+            <StorageNoticeSnackbar />
         </Box>
     )
 }

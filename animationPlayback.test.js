@@ -55,7 +55,11 @@ test('only sidebar navigation state asks for auto play', () => {
 test('sidebar selection opens the pixel editor playing and reports played frames', () => {
     assert.match(read('Menu.tsx'), /onClick=\{\(\) => navigate\(`\/\$\{animation\.id\}`, \{ state: AUTO_PLAY_STATE \}\)\}/)
     // New animations and uploads still open paused, ready to draw.
-    assert.match(read('Menu.tsx'), /const animation = newAnimation\(type\)\s+dispatch\(addAnimation\(animation, uid\)\)\s+navigate\(`\/\$\{animation\.id\}`\)/)
+    // The storage check may refuse the new entry before it is added.
+    assert.match(
+        read('Menu.tsx'),
+        /const animation = newAnimation\(type\)\s+if \(admitNew\(\[animation\]\)\.length === 0\) \{\s+return\s+\}\s+dispatch\(addAnimation\(animation, uid\)\)\s+navigate\(`\/\$\{animation\.id\}`\)/
+    )
 
     const webedit = read('Webedit.tsx')
     assert.match(webedit, /key=\{location\.key\}/)

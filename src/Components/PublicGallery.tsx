@@ -6,6 +6,7 @@ import Box from '@mui/material/Box'
 import Gallery from './Gallery'
 import useGalleryRemoval from './gallery/useGalleryRemoval'
 import { addAnimation } from 'Actions/animations'
+import useStorageGuard from './storage/useStorageGuard'
 import { loadGallery } from 'Actions/gallery'
 import type { Animation } from 'Reducer'
 import { Alert, Typography } from '@mui/material'
@@ -24,6 +25,7 @@ export default function PublicGallery(): Node {
     const [loading, setLoading] = useState<boolean>(true)
     const [error, setError] = useState<string>('')
     const removeFromGallery = useGalleryRemoval(setError)
+    const { admitNew } = useStorageGuard()
 
     useEffect(() => {
         let isActive = true
@@ -52,9 +54,11 @@ export default function PublicGallery(): Node {
                 originalId: undefined,
                 animation: { ...animation.animation }
             }
-            dispatch(addAnimation(cleaned, uid))
+            if (admitNew([cleaned]).length > 0) {
+                dispatch(addAnimation(cleaned, uid))
+            }
         },
-        [dispatch, uid]
+        [admitNew, dispatch, uid]
     )
 
     const items: Animation[] = gallery

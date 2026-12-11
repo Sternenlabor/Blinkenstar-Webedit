@@ -17,6 +17,7 @@ import { getDisplayAnimations, shouldSeedPlaceholderLibrary } from './menu/menuL
 import { importAnimationFiles } from '../animationJsonTransfer'
 import { moveAnimation } from '../animationOrder'
 import { AUTO_PLAY_STATE } from './preview/playback'
+import useStorageGuard from './storage/useStorageGuard'
 
 type Props = {
     active: string,
@@ -72,6 +73,7 @@ export default function Menu(
     const dragChangedRef = useRef(false)
     const [draggingId, setDraggingId] = useState<string | null>(null)
     const [dragOrder, setDragOrder] = useState<Animation[] | null>(null)
+    const { admitNew } = useStorageGuard()
 
     const animations = useSelector((state) => state.animations)
     const uid = useSelector((state) => state.uid)
@@ -116,10 +118,13 @@ export default function Menu(
     const handleCreateAnimation = useCallback(
         (type: "text" | "pixel") => {
             const animation = newAnimation(type)
+            if (admitNew([animation]).length === 0) {
+                return
+            }
             dispatch(addAnimation(animation, uid))
             navigate(`/${animation.id}`)
         },
-        [dispatch, navigate, uid]
+        [admitNew, dispatch, navigate, uid]
     )
 
     const handleUploadClick = useCallback(() => {
@@ -136,9 +141,11 @@ export default function Menu(
             }
 
             try {
-                const { animations: importedAnimations, failedFileNames } = await importAnimationFiles(files, () =>
+                const { animations: parsedAnimations, failedFileNames } = await importAnimationFiles(files, () =>
                     UUID.create().toString()
                 )
+                // Files that no longer fit into the Blinkenstar's memory are left out; the storage warning names them.
+                const importedAnimations = admitNew(parsedAnimations)
 
                 if (importedAnimations.length > 0) {
                     await dispatch(addAnimations(importedAnimations, uid))
@@ -156,7 +163,7 @@ export default function Menu(
                 input.value = ''
             }
         },
-        [dispatch, displayAnimations, navigate, t, uid]
+        [admitNew, dispatch, displayAnimations, navigate, t, uid]
     )
 
     const setAnimationItemRef = useCallback((animationId: string, element: HTMLLIElement | null) => {

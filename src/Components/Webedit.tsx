@@ -6,6 +6,7 @@ import PixelEditor from './PixelEditor'
 import ShareWidget from './ShareWidget'
 import { shouldAutoPlay } from './preview/playback'
 import { updateAnimation } from 'Actions/animations'
+import useStorageGuard from './storage/useStorageGuard'
 import type { Animation } from '../Reducer'
 
 type Params = {
@@ -19,8 +20,18 @@ export default function Webedit(): Node {
     const { animationId } = useParams<Params>()
     const location = useLocation()
     const [sharing, setSharing] = useState<Animation | null>(null)
+    const { fitUpdate } = useStorageGuard()
 
-    const handleUpdate = useCallback((anim: Animation) => dispatch(updateAnimation(anim, uid)), [dispatch, uid])
+    // Every edit passes the storage check: a too long text is shortened, a frame that does not fit is dropped.
+    const handleUpdate = useCallback(
+        (anim: Animation) => {
+            const fitted = fitUpdate(anim)
+            if (fitted) {
+                dispatch(updateAnimation(fitted, uid))
+            }
+        },
+        [dispatch, fitUpdate, uid]
+    )
 
     const handleShare = useCallback((anim: Animation) => setSharing(anim), [])
 

@@ -149,6 +149,12 @@ export const outputSchemas = {
             type: 'object',
             properties: { maxAnimations: integer, maxPixelFrames: integer, maxTextLength: integer }
         },
+        storage: {
+            type: 'object',
+            description:
+                'Memory of the Blinkenstar in bytes. Every entry takes 4 header bytes plus its text or 8 bytes per frame, in 32-byte pages.',
+            properties: { totalBytes: integer, usedBytes: integer, freeBytes: integer }
+        },
         animations: { type: 'array', items: animationSummary }
     }),
     getAnimation: output({ animation: animationDetails }),

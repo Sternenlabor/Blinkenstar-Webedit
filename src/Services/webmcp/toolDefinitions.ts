@@ -30,7 +30,8 @@ export function buildToolDefinitions(handlers: Record<string, ToolHandler>): Bli
             title: 'List animations',
             description:
                 'List the texts and pixel animations in the Blinkenstar library in transfer order, with the animation open in the editor. ' +
-                'Long texts are shortened; use get_animation for full details.',
+                'Long texts are shortened; use get_animation for full details. ' +
+                'storage shows how much of the Blinkenstar memory the library uses; creating or growing an animation fails when it does not fit.',
             inputSchema: inputSchemas.listAnimations,
             outputSchema: outputSchemas.listAnimations,
             annotations: readOnly,

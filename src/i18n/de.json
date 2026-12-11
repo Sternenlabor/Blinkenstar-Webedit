@@ -12,6 +12,19 @@
         "upload_error": "Animations-JSON konnte nicht hochgeladen werden.",
         "upload_error_files": "Diese Dateien konnten nicht hochgeladen werden: {{files}}"
     },
+    "storage_notice": {
+        "title": "Nicht genug Speicher auf dem Blinkenstar",
+        "add": "„{{name}}“ braucht {{required, number}} Byte, im Speicher des Blinkenstar sind aber nur noch {{free, number}} von {{total, number}} Byte frei.",
+        "add_new": "Im Speicher des Blinkenstar ist kein Platz mehr für einen neuen Text oder eine neue Animation: Frei sind noch {{free, number}} von {{total, number}} Byte.",
+        "import": "Diese Einträge passen nicht mehr in den Speicher des Blinkenstar und wurden nicht hinzugefügt: {{names}}. Frei sind noch {{free, number}} von {{total, number}} Byte.",
+        "import_count": "{{count}} Einträge passen nicht mehr in den Speicher des Blinkenstar und wurden nicht hinzugefügt. Frei sind noch {{free, number}} von {{total, number}} Byte.",
+        "text": "Der Text passt nicht mehr in den Speicher des Blinkenstar und wurde auf {{max}} Zeichen gekürzt. Frei sind noch {{free, number}} von {{total, number}} Byte.",
+        "pixel": "Ein weiteres Bild passt nicht mehr in den Speicher des Blinkenstar. Frei sind noch {{free, number}} von {{total, number}} Byte, die Animation kann also höchstens {{frames}} Bilder haben.",
+        "too_long": "„{{name}}“ ist zu lang für den Blinkenstar: Ein einzelner Eintrag darf höchstens {{maxBytes, number}} Byte groß sein, also höchstens {{maxFrames}} Bilder haben.",
+        "hint_smaller": "Kleinere Animationen oder Texte passen noch: Texte mit bis zu {{chars}} Zeichen oder Animationen mit bis zu {{frames}} Bildern.",
+        "hint_free_up": "Lösche oder kürze andere Animationen oder Texte, um Platz zu schaffen.",
+        "close": "Schließen"
+    },
     "textEditor": {
         "name": "Name des Textes",
         "textPlaceholder": "Angezeigter Text",

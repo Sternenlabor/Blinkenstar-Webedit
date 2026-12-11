@@ -96,6 +96,29 @@ test('list_animations returns the library in transfer order and marks the open a
     assert.equal(result.animations[2].textTruncated, true)
     assert.equal(result.animations[2].text.length, 61)
     assert.equal(result.limits.maxAnimations, 248)
+    // The 80-character text needs 3 pages of 32 bytes (4 header bytes + 80), the other two entries one page each.
+    assert.deepEqual(result.storage, { totalBytes: 7936, usedBytes: 160, freeBytes: 7776 })
+})
+
+test('create and update tools refuse animations that no longer fit into the Blinkenstar memory', async () => {
+    // 247 one-page texts leave a single free page of 32 bytes.
+    const fillers = Array.from({ length: 247 }, (_, index) => textAnimation(`fill-${index}`, 'x'))
+    const { run, port } = setup({ animations: fillers })
+    const fourFrames = [SMILEY_ROWS, SMILEY_ROWS, SMILEY_ROWS, SMILEY_ROWS]
+
+    const tooBig = await run('create_pixel_animation', { frames: fourFrames })
+    assert.equal(tooBig.ok, false)
+    assert.match(tooBig.error, /Not enough memory on the Blinkenstar: this animation needs 64 bytes, but only 32 of 7936 bytes are free/)
+    assert.match(tooBig.error, /up to 28 characters or 3 frames/)
+    assert.equal(port.getState().animations.size, 247)
+
+    const small = await run('create_pixel_animation', { frames: [SMILEY_ROWS], open: false })
+    assert.equal(small.ok, true)
+
+    const grow = await run('update_animation', { animationId: small.animation.id, frames: fourFrames })
+    assert.equal(grow.ok, false)
+    assert.match(grow.error, /Not enough memory/)
+    assert.equal(port.getState().animations.get(small.animation.id).animation.frames, 1)
 })
 
 test('get_animation pages pixel frames and defaults to the open animation', async () => {

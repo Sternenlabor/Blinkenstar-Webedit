@@ -14,6 +14,7 @@ const SOURCES = [
     'src/Components/menu/menuLibrary.ts',
     'src/Components/app/routeState.ts',
     'src/textSanitizer.ts',
+    'src/storageCapacity.ts',
     'src/font.ts',
     'src/variables.ts',
     'src/animationOrder.ts',

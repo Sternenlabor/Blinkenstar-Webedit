@@ -12,6 +12,19 @@
         "upload_error": "Could not upload animation JSON.",
         "upload_error_files": "These files could not be uploaded: {{files}}"
     },
+    "storage_notice": {
+        "title": "Not enough memory on the Blinkenstar",
+        "add": "“{{name}}” needs {{required, number}} bytes, but only {{free, number}} of {{total, number}} bytes are still free on the Blinkenstar.",
+        "add_new": "There is no room left on the Blinkenstar for a new text or animation: {{free, number}} of {{total, number}} bytes are free.",
+        "import": "These entries no longer fit into the Blinkenstar's memory and were not added: {{names}}. {{free, number}} of {{total, number}} bytes are still free.",
+        "import_count": "{{count}} entries no longer fit into the Blinkenstar's memory and were not added. {{free, number}} of {{total, number}} bytes are still free.",
+        "text": "The text no longer fits into the Blinkenstar's memory and was cut to {{max}} characters. {{free, number}} of {{total, number}} bytes are still free.",
+        "pixel": "Another frame no longer fits into the Blinkenstar's memory. {{free, number}} of {{total, number}} bytes are still free, so this animation can have at most {{frames}} frames.",
+        "too_long": "“{{name}}” is too long for the Blinkenstar: a single entry can hold at most {{maxBytes, number}} bytes, that is {{maxFrames}} frames.",
+        "hint_smaller": "Smaller animations or texts still fit: texts with up to {{chars}} characters or animations with up to {{frames}} frames.",
+        "hint_free_up": "Delete or shorten other animations or texts to make room.",
+        "close": "Close"
+    },
     "textEditor": {
         "name": "Label",
         "textPlaceholder": "Text to display",

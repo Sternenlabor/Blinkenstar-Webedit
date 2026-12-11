@@ -8,7 +8,7 @@ The code lives in [`src/Services/webmcp/`](../src/Services/webmcp/). `startWebMc
 
 | Tool | Annotations | Purpose |
 | --- | --- | --- |
-| `list_animations` | read-only | Library in transfer order, the open animation, limits. Long texts are shortened to 60 characters. |
+| `list_animations` | read-only | Library in transfer order, the open animation, limits and the used and free Blinkenstar memory. Long texts are shortened to 60 characters. |
 | `get_animation` | read-only | One animation with full text, or its frames as 8 rows of `#` (on) and `.` (off), paged with `startFrame` and `frameCount` (max. 32). Defaults to the open animation. |
 | `open_animation` | | Shows an animation in the editor. |
 | `create_text_animation` | | New scrolling text. Same character rules as the text editor: umlauts are transliterated, characters outside the Blinkenstar font are removed, max. 200 characters. `\u0001`, `\u0002` and `\u0003` render a happy smiley, a sad smiley and a heart. |
@@ -20,7 +20,7 @@ The code lives in [`src/Services/webmcp/`](../src/Services/webmcp/). `startWebMc
 
 All tools set `untrustedContentHint: true`, because their results contain names and texts written by users. Settings use the editor slider ranges: `speed` 0–15, `delay` 0–7.5 s in 0.5 steps, `repeat` 0–15 (0 = endless).
 
-Every tool publishes an `outputSchema`. Tools do not throw on bad input. They return `{ "ok": false, "error": "…" }` so the agent sees the reason. Adjusted input, such as removed characters or rounded values, is listed in `warnings`.
+Every tool publishes an `outputSchema`. Tools do not throw on bad input. They return `{ "ok": false, "error": "…" }` so the agent sees the reason. Adjusted input, such as removed characters or rounded values, is listed in `warnings`. Creating or growing an animation that no longer fits into the Blinkenstar memory fails the same way, with the free bytes in the error (see [storage.md](storage.md)).
 
 ## Requirements
 
