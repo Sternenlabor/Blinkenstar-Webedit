@@ -9,7 +9,8 @@
     "animation_file": {
         "download": "JSON herunterladen",
         "upload": "JSON hochladen",
-        "upload_error": "Animations-JSON konnte nicht hochgeladen werden."
+        "upload_error": "Animations-JSON konnte nicht hochgeladen werden.",
+        "upload_error_files": "Diese Dateien konnten nicht hochgeladen werden: {{files}}"
     },
     "textEditor": {
         "name": "Name des Textes",

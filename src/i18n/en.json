@@ -9,7 +9,8 @@
     "animation_file": {
         "download": "Download JSON",
         "upload": "Upload JSON",
-        "upload_error": "Could not upload animation JSON."
+        "upload_error": "Could not upload animation JSON.",
+        "upload_error_files": "These files could not be uploaded: {{files}}"
     },
     "textEditor": {
         "name": "Label",

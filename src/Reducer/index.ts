@@ -90,6 +90,19 @@ export default handleActions(
                 animations
             }
         },
+        ADD_ANIMATIONS: (state: State, { payload }) => {
+            // A rejected remote save arrives here as an Error payload; the library stays unchanged then.
+            if (!Array.isArray(payload)) {
+                return state
+            }
+
+            const animations = payload.reduce((library, animation: Animation) => library.set(animation.id, animation), state.animations)
+
+            return {
+                ...state,
+                animations
+            }
+        },
         UPDATE_ANIMATION: (state: State, { payload }) => {
             const animations = state.animations.set(payload.id, payload)
 

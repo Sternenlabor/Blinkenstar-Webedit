@@ -8,12 +8,12 @@ import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary'
 import UploadFileIcon from '@mui/icons-material/UploadFile'
 import UUID from 'uuid-js'
 import AnimationInMenu from './AnimationInMenu'
-import { newAnimation, addAnimation, removeAnimation, reorderAnimations, reset } from 'Actions/animations'
+import { newAnimation, addAnimation, addAnimations, removeAnimation, reorderAnimations, reset } from 'Actions/animations'
 import { syncLibrary } from '../Actions/auth'
 import { INITIAL_ANIMATION_TEXT } from '../variables'
 import type { Animation } from 'Reducer'
 import { getDisplayAnimations, shouldSeedPlaceholderLibrary } from './menu/menuLibrary'
-import { parseAnimationJson } from '../animationJsonTransfer'
+import { importAnimationFiles } from '../animationJsonTransfer'
 import { moveAnimation } from '../animationOrder'
 
 type Props = {
@@ -126,23 +126,35 @@ export default function Menu(
 
     const handleUploadFileChange = useCallback(
         async (event: ChangeEvent<HTMLInputElement>) => {
-            const file = event.target.files && event.target.files[0]
+            const input = event.target
+            const files = Array.from(input.files || [])
 
-            if (!file) {
+            if (files.length === 0) {
                 return
             }
 
             try {
-                const importedAnimation = parseAnimationJson(await file.text(), () => UUID.create().toString())
-                dispatch(addAnimation(importedAnimation, uid))
-                navigate(`/${importedAnimation.id}`)
+                const { animations: importedAnimations, failedFileNames } = await importAnimationFiles(files, () =>
+                    UUID.create().toString()
+                )
+
+                if (importedAnimations.length > 0) {
+                    await dispatch(addAnimations(importedAnimations, uid))
+                    // Store the visible order: the library is reloaded from localStorage, whose key order is not stable.
+                    dispatch(reorderAnimations([...displayAnimations, ...importedAnimations]))
+                    navigate(`/${importedAnimations[0].id}`)
+                }
+
+                if (failedFileNames.length > 0) {
+                    window.alert(t('animation_file.upload_error_files', { files: failedFileNames.join(', ') }))
+                }
             } catch (error) {
                 window.alert(t('animation_file.upload_error'))
             } finally {
-                event.target.value = ''
+                input.value = ''
             }
         },
-        [dispatch, navigate, t, uid]
+        [dispatch, displayAnimations, navigate, t, uid]
     )
 
     const setAnimationItemRef = useCallback((animationId: string, element: HTMLLIElement | null) => {
@@ -242,7 +254,7 @@ export default function Menu(
 
     return (
         <Paper sx={styles.wrap} elevation={0}>
-            <input ref={uploadInputRef} type="file" accept="application/json,.json" hidden onChange={handleUploadFileChange} />
+            <input ref={uploadInputRef} type="file" accept="application/json,.json" multiple hidden onChange={handleUploadFileChange} />
             <List sx={{ ...styles.list, userSelect: draggingId ? 'none' : undefined }}>
                 <MenuActionItem icon={<AddIcon />} label={t('menu.addText')} onClick={() => handleCreateAnimation('text')} />
                 <MenuActionItem icon={<AddIcon />} label={t('menu.addAnimation')} onClick={() => handleCreateAnimation('pixel')} />

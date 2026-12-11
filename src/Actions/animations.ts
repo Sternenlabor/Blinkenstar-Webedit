@@ -55,6 +55,16 @@ export const addAnimation = createAction('ADD_ANIMATION', async (animation: Anim
     return normalized
 })
 
+/** Add several animations at once, keeping their order (one remote request) */
+export const addAnimations = createAction('ADD_ANIMATIONS', async (animations: Animation[], uid: string) => {
+    const normalized = animations.map((animation) => normalizeAnimation(animation))
+    normalized.forEach((animation) => localStorage.setItem(`animation:${animation.id}`, JSON.stringify(animation)))
+    if (uid && normalized.length > 0) {
+        await saveAnimationsToRemote(uid, Map<string, Animation>(normalized.map((animation) => [animation.id, animation])))
+    }
+    return normalized
+})
+
 /** Update an existing animation (and persist) */
 export const updateAnimation = createAction('UPDATE_ANIMATION', async (animation: Animation, uid: string) => {
     const updated = normalizeAnimation({ ...animation, modifiedAt: Date.now() })

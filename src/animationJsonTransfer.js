@@ -27,7 +27,9 @@ function createImportedAnimation(animation, createId, importedAt = Math.floor(Da
         creationDate: importedAt,
         author: undefined,
         reviewedAt: undefined,
-        modifiedAt: undefined
+        modifiedAt: undefined,
+        // The position belongs to the exporting library; imports are appended to the current one.
+        sortOrder: undefined
     }
 
     if (originalId) {
@@ -39,6 +41,24 @@ function createImportedAnimation(animation, createId, importedAt = Math.floor(Da
 
 function parseAnimationJson(json, createId, importedAt = Math.floor(Date.now() / 1000)) {
     return createImportedAnimation(JSON.parse(json), createId, importedAt)
+}
+
+// Reads every selected file and keeps the selection order. Invalid files are reported by name instead of aborting the import.
+async function importAnimationFiles(files, createId, importedAt = Math.floor(Date.now() / 1000)) {
+    const results = await Promise.all(
+        Array.from(files || []).map(async (file) => {
+            try {
+                return { animation: parseAnimationJson(await file.text(), createId, importedAt) }
+            } catch (error) {
+                return { failedFileName: file.name }
+            }
+        })
+    )
+
+    return {
+        animations: results.filter((result) => result.animation).map((result) => result.animation),
+        failedFileNames: results.filter((result) => !result.animation).map((result) => result.failedFileName)
+    }
 }
 
 function buildAnimationJsonFileName(animation) {
@@ -56,6 +76,7 @@ function buildAnimationJsonFileName(animation) {
 module.exports = {
     buildAnimationJsonFileName,
     createImportedAnimation,
+    importAnimationFiles,
     parseAnimationJson,
     serializeAnimationToJson
 }
