@@ -12,7 +12,8 @@ export const login = createAction('LOGIN', async (email: string, password: strin
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
     })
-    const data = await res.json()
+    // A PHP fatal error answers with an empty body, so fall back to the generic message
+    const data = await res.json().catch(() => ({}))
     if (!res.ok) throw new Error(data.error || 'Login failed')
     return data
 })
@@ -25,7 +26,8 @@ export const signup = createAction('LOGIN', async (email: string, password: stri
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
     })
-    const data = await res.json()
+    // A PHP fatal error answers with an empty body, so fall back to the generic message
+    const data = await res.json().catch(() => ({}))
     if (!res.ok) throw new Error(data.error || 'Signup failed')
     return data
 })
