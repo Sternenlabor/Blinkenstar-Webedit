@@ -26,11 +26,13 @@ Every tool publishes an `outputSchema`. Tools do not throw on bad input. They re
 
 - **Chrome with WebMCP:** native support needs `chrome://flags/#enable-webmcp-testing` or a WebMCP [origin trial](https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241) token for the deployed origin. The trial runs from Chrome 149 to 162.
 - **Response headers:** [`src/.htaccess`](../src/.htaccess) and the webpack dev server send `Permissions-Policy: tools=(self)` and `Origin-Agent-Cluster: ?1`. On Apache this needs `mod_headers`.
-- **Origin trial token:** a token is valid for exactly one HTTPS origin. Add it as a header in `src/.htaccess` inside the `mod_headers` block, and repeat the line for each host such as `www`:
+- **Origin trial token:** `src/.htaccess` sends the token for `https://blinkenstar.sternenlabor.de`, valid until 30 March 2027 (registered on 11 December 2026). Chrome Stable 149–162 then exposes WebMCP on the live editor without a flag. A token covers exactly one HTTPS origin, and Chrome ignores tokens for other origins, so `https://www.blinkenstar.sternenlabor.de` and other hosts still need the flag. To cover another host, register a token for it and add another line; `add` keeps all tokens in the response:
 
   ```apache
-  Header always set Origin-Trial "<token>" "expr=tolower(%{HTTP_HOST}) =~ /^example[.]org(:443)?$/"
+  Header always add Origin-Trial "<token>"
   ```
+
+  Renew the token in the [Origin Trials console](https://developer.chrome.com/origintrials/#/trials/my) before it expires. The trial ends with Chrome 162.
 
 ## Local development
 
@@ -69,4 +71,4 @@ The WebMCP API is still a Community Group draft and will change before it ships.
 
 ## Tests
 
-`webmcpTools.test.js` runs every tool against an in-memory editor and checks each result against the tool's `outputSchema`. `webmcpRegistration.test.js` covers native, legacy and polyfill registration, `waitForToolsUntil()`, cancellation and the response headers. Both run as part of `npm test`.
+`webmcpTools.test.js` runs every tool against an in-memory editor and checks each result against the tool's `outputSchema`. `webmcpRegistration.test.js` covers native, legacy and polyfill registration, `waitForToolsUntil()`, cancellation, the response headers and the origin trial token (feature, origin and expiry). Both run as part of `npm test`.

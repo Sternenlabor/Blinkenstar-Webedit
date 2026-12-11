@@ -16,4 +16,6 @@
     # WebMCP: keep the page origin-keyed and let same-origin documents register tools (docs/webmcp.md).
     Header always set Origin-Agent-Cluster "?1"
     Header always set Permissions-Policy "tools=(self)"
+    # WebMCP origin trial token for https://blinkenstar.sternenlabor.de (expires 2027-03-30). Chrome ignores tokens for other origins.
+    Header always add Origin-Trial "AhcdDLQrOcZYsZL7KzbYtD0nuTGGocRfOvlu7zlIx3O7w2TtL97J7zOtPZpcVf9d3moE2c24bDtIcxCyHssQiA4AAABbeyJvcmlnaW4iOiJodHRwczovL2JsaW5rZW5zdGFyLnN0ZXJuZW5sYWJvci5kZTo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxODA2MzY0ODAwfQ=="
 </IfModule>

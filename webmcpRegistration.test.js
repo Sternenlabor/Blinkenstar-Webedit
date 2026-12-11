@@ -125,3 +125,17 @@ test('Apache and the dev server send the WebMCP permission headers', () => {
     assert.equal(config.devServer.headers['Permissions-Policy'], 'tools=(self)')
     assert.equal(config.devServer.headers['Origin-Agent-Cluster'], '?1')
 })
+
+test('Apache sends a WebMCP origin trial token for the deployed origin', () => {
+    const htaccess = fs.readFileSync(path.join(__dirname, 'src', '.htaccess'), 'utf8')
+    const match = htaccess.match(/^\s*Header always add Origin-Trial "([A-Za-z0-9+/=]+)"$/m)
+    assert.ok(match, 'Origin-Trial header line is missing')
+
+    // Token layout: version byte, 64-byte signature, 4-byte big-endian payload length, JSON payload.
+    const bytes = Buffer.from(match[1], 'base64')
+    assert.equal(bytes[0], 2)
+    const payload = JSON.parse(bytes.subarray(69, 69 + bytes.readUInt32BE(65)).toString('utf8'))
+    assert.equal(payload.feature, 'WebMCP')
+    assert.equal(payload.origin, 'https://blinkenstar.sternenlabor.de:443')
+    assert.equal(payload.expiry, Date.UTC(2027, 2, 30) / 1000)
+})
