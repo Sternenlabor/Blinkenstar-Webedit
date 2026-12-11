@@ -8,10 +8,12 @@ class Auth
         }
     }
 
-    public static function checkAdmin()
+    public static function checkAdmin(PDO $pdo)
     {
         self::checkLoggedIn();
-        if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1) {
+        // Read the role from the database, so a removed admin role takes effect at once, not only after the next login.
+        if (!UserRoles::isAdmin($pdo, $_SESSION['user_id'])) {
+            $_SESSION['is_admin'] = 0;
             ApiResponse::error('Admin privileges required', 403);
         }
     }

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Paper, List, ListItem, ListItemAvatar, ListItemButton, ListItemText, Divider, Button, Avatar } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts'
 import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary'
 import UploadFileIcon from '@mui/icons-material/UploadFile'
 import UUID from 'uuid-js'
@@ -273,6 +274,15 @@ export default function Menu(
                         label={t('menu.admin_gallery')}
                         onClick={() => navigate('/gallery/admin')}
                         selected={active === 'admingallery'}
+                    />
+                )}
+
+                {admin && (
+                    <MenuActionItem
+                        icon={<ManageAccountsIcon />}
+                        label={t('menu.admin_users')}
+                        onClick={() => navigate('/admin/users')}
+                        selected={active === 'adminusers'}
                     />
                 )}
 

@@ -48,3 +48,95 @@ test('fetchPublicGallery returns an empty array when the gallery API is unreacha
         console.error = originalConsoleError
     }
 })
+
+function withFetch(handler, callback) {
+    const originalFetch = global.fetch
+    const requests = []
+    global.fetch = async (url, options = {}) => {
+        requests.push({ url, options })
+        return handler(url, options)
+    }
+
+    return Promise.resolve(callback(requests)).finally(() => {
+        global.fetch = originalFetch
+    })
+}
+
+const jsonResponse = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body })
+
+test('publishToGallery sends the animation id and maps the new gallery entry', async () => {
+    const { publishToGallery } = loadDbModule()
+
+    await withFetch(
+        () =>
+            jsonResponse(201, {
+                id: 'pub-1',
+                originalId: 'anim-1',
+                name: 'Heart',
+                type: 'pixel',
+                text: '',
+                columns: [1, 2, 3, 4, 5, 6, 7, 8],
+                creationDate: 1765400000
+            }),
+        async (requests) => {
+            const entry = await publishToGallery('anim-1')
+
+            assert.equal(requests[0].options.method, 'POST')
+            assert.deepEqual(JSON.parse(requests[0].options.body), { animationId: 'anim-1' })
+            assert.equal(entry.id, 'pub-1')
+            assert.equal(entry.originalId, 'anim-1')
+            assert.equal(entry.animation.frames, 1)
+            assert.equal(entry.creationDate, 1765400000)
+        }
+    )
+})
+
+test('publishToGallery reports the API error message', async () => {
+    const { publishToGallery } = loadDbModule()
+
+    await withFetch(
+        () => jsonResponse(403, { error: 'Admin privileges required' }),
+        async () => {
+            await assert.rejects(publishToGallery('anim-1'), /Admin privileges required/)
+        }
+    )
+})
+
+test('unpublishFromGallery deletes by gallery id and accepts an entry that is already gone', async () => {
+    const { unpublishFromGallery } = loadDbModule()
+
+    await withFetch(
+        () => jsonResponse(404, { error: 'Gallery entry not found' }),
+        async (requests) => {
+            await unpublishFromGallery('pub 1')
+
+            assert.equal(requests[0].options.method, 'DELETE')
+            assert.match(requests[0].url, /\/gallery\.php\?id=pub%201$/)
+        }
+    )
+})
+
+test('setUserAdminRemote posts the role change and returns the updated users', async () => {
+    const { setUserAdminRemote } = loadDbModule()
+    const users = [{ id: 2, email: 'user@example.com', admin: true, createdAt: null, animationCount: 0, isSelf: false }]
+
+    await withFetch(
+        () => jsonResponse(200, users),
+        async (requests) => {
+            assert.deepEqual(await setUserAdminRemote(2, true), users)
+            assert.deepEqual(JSON.parse(requests[0].options.body), { userId: 2, admin: true })
+            assert.match(requests[0].url, /\/admin-users\.php$/)
+        }
+    )
+})
+
+test('setUserAdminRemote reports a refused change', async () => {
+    const { setUserAdminRemote } = loadDbModule()
+
+    await withFetch(
+        () => jsonResponse(400, { error: 'You cannot remove your own admin role' }),
+        async () => {
+            await assert.rejects(setUserAdminRemote(1, false), /cannot remove your own admin role/)
+        }
+    )
+})

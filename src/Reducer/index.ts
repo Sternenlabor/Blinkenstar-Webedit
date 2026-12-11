@@ -19,6 +19,7 @@ export type Animation = {
         data: List<number>
     },
     author?: string,
+    authorEmail?: string,
     reviewedAt?: number,
     modifiedAt?: number,
     originalId?: string,
@@ -152,6 +153,15 @@ export default handleActions(
         },
 
         // Public Gallery
+        SET_GALLERY_ANIMATIONS: (state: State, { payload }) => {
+            if (!Array.isArray(payload)) {
+                return state
+            }
+            return {
+                ...state,
+                gallery: Map<string, Animation>(payload.map((animation) => [animation.id, animation]))
+            }
+        },
         UPSERT_GALLERY_ANIMATIONS: (state: State, { payload }) => {
             if (!Array.isArray(payload)) {
                 console.error('UPSERT_GALLERY_ANIMATIONS: payload is not an array', payload)
@@ -185,21 +195,14 @@ export default handleActions(
             }
         },
 
-        // Admin Gallery
-        UPSERT_ADMIN_GALLERY_ANIMATIONS: (state: State, { payload }) => {
-            let gallery = state.adminGallery
-            // Only iterate if payload is a proper array
-            if (Array.isArray(payload)) {
-                payload.forEach((animation) => {
-                    gallery = gallery.set(animation.id, animation)
-                })
-            } else {
-                console.warn('UPSERT_ADMIN_GALLERY_ANIMATIONS: expected array but got', payload)
-                // Optionally, handle non-array payloads (e.g. skip or reset)
+        // Admin Gallery: all users' animations, replaced on each load so deleted ones disappear
+        SET_ADMIN_GALLERY_ANIMATIONS: (state: State, { payload }) => {
+            if (!Array.isArray(payload)) {
+                return state
             }
             return {
                 ...state,
-                adminGallery: gallery
+                adminGallery: Map<string, Animation>(payload.map((animation) => [animation.id, animation]))
             }
         },
 

@@ -6,8 +6,10 @@ import GalleryGrid from './gallery/GalleryGrid'
 type Props = {
     gallery: Animation[],
     clickIcon?: "add" | "remove",
-    clickLabel: string,
-    onClick?: ((animation: Animation) => unknown)
+    clickLabel?: string,
+    onClick?: ((animation: Animation) => unknown),
+    removeLabel?: string,
+    onRemove?: ((animation: Animation) => unknown)
 };
 
 function Gallery(
@@ -15,13 +17,24 @@ function Gallery(
         gallery,
         clickIcon,
         clickLabel,
-        onClick
+        onClick,
+        removeLabel,
+        onRemove
     }: Props
 ): React.ReactNode {
     return (
         <GalleryGrid>
             {gallery.map((animation) => (
-                <GalleryItem key={animation.id} animation={animation} size="gallery" clickIcon={clickIcon} clickLabel={clickLabel} onClick={onClick} />
+                <GalleryItem
+                    key={animation.id}
+                    animation={animation}
+                    size="gallery"
+                    clickIcon={clickIcon}
+                    clickLabel={clickLabel}
+                    onClick={onClick}
+                    removeLabel={removeLabel}
+                    onRemove={onRemove}
+                />
             ))}
         </GalleryGrid>
     )

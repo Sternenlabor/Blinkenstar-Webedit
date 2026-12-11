@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/ApiResponse.php';
+require_once __DIR__ . '/ApiException.php';
+require_once __DIR__ . '/UserRoles.php';
 require_once __DIR__ . '/Auth.php';
 
 // Set CORS headers
@@ -29,7 +31,8 @@ session_start();
 
 // Database connection
 try {
-    $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
+    // DB_DSN lets a local setup use another PDO driver, e.g. SQLite for testing; production uses MySQL.
+    $dsn = defined('DB_DSN') ? DB_DSN : "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
     $pdo = new PDO($dsn, DB_USER, DB_PASS, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

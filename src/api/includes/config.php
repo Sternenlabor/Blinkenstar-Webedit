@@ -29,6 +29,7 @@ if (!defined('DB_NAME')) define('DB_NAME', config_value('BLINKENSTAR_DB_NAME', '
 if (!defined('DB_USER')) define('DB_USER', config_value('BLINKENSTAR_DB_USER', 'root'));
 if (!defined('DB_PASS')) define('DB_PASS', config_value('BLINKENSTAR_DB_PASS', ''));
 if (!defined('DB_CHARSET')) define('DB_CHARSET', config_value('BLINKENSTAR_DB_CHARSET', 'utf8mb4'));
+if (!defined('DB_DSN') && config_value('BLINKENSTAR_DB_DSN', '') !== '') define('DB_DSN', config_value('BLINKENSTAR_DB_DSN', ''));
 
 // Application constants
 if (!defined('ALLOWED_ORIGIN')) define('ALLOWED_ORIGIN', config_value('BLINKENSTAR_ALLOWED_ORIGIN', 'http://localhost:8080'));

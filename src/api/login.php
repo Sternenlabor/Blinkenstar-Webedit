@@ -14,14 +14,17 @@ $stmt->execute([trim($input['email'])]);
 $user = $stmt->fetch();
 
 if ($user && password_verify($input['password'], $user['password_hash'])) {
+    UserRoles::promoteInitialAdmin($pdo, $user['id']);
+    $isAdmin = UserRoles::isAdmin($pdo, $user['id']);
+
     session_regenerate_id(true);
     $_SESSION['user_id'] = $user['id'];
-    $_SESSION['is_admin'] = $user['is_admin'];
+    $_SESSION['is_admin'] = $isAdmin ? 1 : 0;
 
     ApiResponse::send([
         'uid' => $user['id'],
         'email' => $input['email'],
-        'admin' => (bool)$user['is_admin']
+        'admin' => $isAdmin
     ]);
 }
 

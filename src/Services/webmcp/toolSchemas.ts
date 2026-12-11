@@ -141,7 +141,7 @@ export const inputSchemas = {
 
 export const outputSchemas = {
     listAnimations: output({
-        view: { type: 'string', enum: ['webedit', 'gallery', 'admingallery'] },
+        view: { type: 'string', enum: ['webedit', 'gallery', 'admingallery', 'adminusers'] },
         currentAnimationId: { type: ['string', 'null'] },
         loggedIn: boolean,
         count: integer,

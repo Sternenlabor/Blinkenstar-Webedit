@@ -18,6 +18,7 @@ import App from 'Components/App'
 import Webedit from 'Components/Webedit'
 import PublicGallery from 'Components/PublicGallery'
 import AdminGallery from 'Components/AdminGallery'
+import AdminUsers from 'Components/AdminUsers'
 
 // Create Redux store with middleware and DevTools
 export const store = createStore(
@@ -41,6 +42,7 @@ function renderApp(rootElement: HTMLElement) {
                             <Route path=":animationId" element={<Webedit />} />
                             <Route path="gallery" element={<PublicGallery />} />
                             <Route path="gallery/admin" element={<AdminGallery />} />
+                            <Route path="admin/users" element={<AdminUsers />} />
                             <Route path="*" element={<Navigate to="/" replace />} />
                         </Route>
                     </Routes>

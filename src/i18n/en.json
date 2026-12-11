@@ -40,6 +40,7 @@
         "addText": "New Text",
         "gallery": "Gallery",
         "admin_gallery": "Admin Gallery",
+        "admin_users": "User Management",
         "clear_library": "Delete All",
         "delete_animation": "Delete {{name}}",
         "reorder_animation": "Reorder animation",
@@ -86,10 +87,36 @@
         "no_animations": "No animations available yet"
     },
     "admin_gallery": {
-        "review_title": "User Animations for Review",
-        "public_title": "Public Gallery",
+        "all_title": "Animations of All Users ({{count}})",
+        "all_intro": "All saved animations of registered users. Publishing puts a copy into the public gallery.",
+        "public_title": "Public Gallery ({{count}})",
+        "public_intro": "Any animation of the gallery can be removed here.",
+        "search": "Search by name, text or email",
+        "no_user_animations": "No animations found",
         "publish": "Publish",
-        "archive": "Archive",
-        "unpublish": "Remove"
+        "unpublish": "Remove",
+        "confirm_unpublish": "Remove “{{name}}” from the public gallery? This cannot be undone.",
+        "load_error": "Could not load animations: {{message}}",
+        "publish_error": "Publishing failed: {{message}}",
+        "unpublish_error": "Removing failed: {{message}}"
+    },
+    "admin": {
+        "only_admins": "This page is for administrators only."
+    },
+    "admin_users": {
+        "title": "User Management",
+        "intro": "{{users}} users, {{admins}} of them administrators. Administrators can make other users administrators and remove the role again. Nobody can remove their own role, so there is always at least one administrator.",
+        "search": "Search by email",
+        "email": "Email",
+        "registered": "Registered",
+        "animations": "Animations",
+        "admin": "Administrator",
+        "you": "you",
+        "toggle_label": "Administrator role for {{email}}",
+        "own_role_hint": "You cannot remove your own administrator role.",
+        "loading": "Loading users…",
+        "no_users": "No users found",
+        "load_error": "Could not load users: {{message}}",
+        "update_error": "Could not change the role of {{email}}: {{message}}"
     }
 }

@@ -40,6 +40,7 @@
         "addText": "Neuer Text",
         "gallery": "Galerie",
         "admin_gallery": "Admin Galerie",
+        "admin_users": "Nutzerverwaltung",
         "clear_library": "Alle Löschen",
         "delete_animation": "{{name}} löschen",
         "reorder_animation": "Animation verschieben",
@@ -86,10 +87,36 @@
         "no_animations": "Noch keine Animationen verfügbar"
     },
     "admin_gallery": {
-        "review_title": "Benutzeranimationen zur Prüfung",
-        "public_title": "Öffentliche Galerie",
+        "all_title": "Animationen aller Nutzer ({{count}})",
+        "all_intro": "Alle gespeicherten Animationen angemeldeter Nutzer. Veröffentlichen legt eine Kopie in der öffentlichen Galerie an.",
+        "public_title": "Öffentliche Galerie ({{count}})",
+        "public_intro": "Jede Animation der Galerie lässt sich hier entfernen.",
+        "search": "Nach Name, Text oder E-Mail suchen",
+        "no_user_animations": "Keine Animationen gefunden",
         "publish": "Veröffentlichen",
-        "archive": "Archivieren",
-        "unpublish": "Entfernen"
+        "unpublish": "Entfernen",
+        "confirm_unpublish": "„{{name}}“ aus der öffentlichen Galerie entfernen? Das lässt sich nicht rückgängig machen.",
+        "load_error": "Animationen konnten nicht geladen werden: {{message}}",
+        "publish_error": "Veröffentlichen fehlgeschlagen: {{message}}",
+        "unpublish_error": "Entfernen fehlgeschlagen: {{message}}"
+    },
+    "admin": {
+        "only_admins": "Diese Seite ist nur für Administratoren."
+    },
+    "admin_users": {
+        "title": "Nutzerverwaltung",
+        "intro": "{{users}} Nutzer, davon {{admins}} Administratoren. Administratoren können weitere Nutzer zu Administratoren machen und ihnen die Rolle wieder nehmen. Die eigene Rolle kann man sich nicht nehmen, damit es immer mindestens einen Administrator gibt.",
+        "search": "Nach E-Mail suchen",
+        "email": "E-Mail",
+        "registered": "Registriert",
+        "animations": "Animationen",
+        "admin": "Administrator",
+        "you": "du",
+        "toggle_label": "Administratorrolle für {{email}}",
+        "own_role_hint": "Die eigene Administratorrolle kann man sich nicht nehmen.",
+        "loading": "Nutzer werden geladen…",
+        "no_users": "Keine Nutzer gefunden",
+        "load_error": "Nutzer konnten nicht geladen werden: {{message}}",
+        "update_error": "Die Rolle von {{email}} konnte nicht geändert werden: {{message}}"
     }
 }

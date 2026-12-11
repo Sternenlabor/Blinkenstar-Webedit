@@ -1,75 +1,51 @@
-import React, { useCallback, useState, Node } from 'react';
+import React, { useState, Node } from 'react';
 import { useTranslation } from 'react-i18next'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Typography from '@mui/material/Typography'
 import AddIcon from '@mui/icons-material/Add'
-import ArchiveIcon from '@mui/icons-material/Archive'
-import RemoveIcon from '@mui/icons-material/Remove'
+import DeleteIcon from '@mui/icons-material/Delete'
 import type { Animation } from 'Reducer'
 import AnimationPreview from './AnimationPreview'
 import Frame from './Frame'
 import GalleryCardContent from './gallery/GalleryCardContent'
 import { getFrameColumns } from '../utils'
 
-type ActionName = "add" | "archive" | "remove";
-
 type Props = {
     animation: Animation,
-    buttonsDisabled?: boolean,
-    handlePrimary: ((animation: Animation) => unknown),
-    handleSecondary?: ((animation: Animation) => unknown),
-    primaryAction: ActionName,
-    secondaryAction?: ActionName
+    published: boolean,
+    busy?: boolean,
+    onPublish: ((animation: Animation) => unknown),
+    onUnpublish: ((animation: Animation) => unknown)
 };
 
-const actionIcons = {
-    add: <AddIcon />,
-    archive: <ArchiveIcon />,
-    remove: <RemoveIcon />
-}
-
-function getActionLabel(t: ((arg0: string, arg1: string) => string), action: ActionName): string {
-    if (action === 'add') {
-        return t('admin_gallery.publish', 'Publish')
-    }
-
-    if (action === 'archive') {
-        return t('admin_gallery.archive', 'Archive')
-    }
-
-    return t('admin_gallery.unpublish', 'Remove')
-}
-
+/** A user's animation in the admin gallery: publish it, or remove its copy from the public gallery. */
 export default function AdminGalleryItem(
     {
         animation,
-        buttonsDisabled = false,
-        handlePrimary,
-        handleSecondary,
-        primaryAction,
-        secondaryAction
+        published,
+        busy = false,
+        onPublish,
+        onUnpublish
     }: Props
 ): Node {
     const { t } = useTranslation()
     const [playing, setPlaying] = useState<boolean>(false)
-
-    const handlePrimaryClick = useCallback(() => {
-        handlePrimary(animation)
-        setPlaying(false)
-    }, [animation, handlePrimary])
-
-    const handleSecondaryClick = useCallback(() => {
-        if (handleSecondary) {
-            handleSecondary(animation)
-            setPlaying(false)
-        }
-    }, [animation, handleSecondary])
 
     const previewColumns = getFrameColumns(animation, animation.animation.currentFrame)
     const title = animation.name || animation.text || ''
 
     return (
         <GalleryCardContent title={title}>
+            <Typography
+                variant="caption"
+                color="text.secondary"
+                title={animation.authorEmail}
+                sx={{ width: 100, mb: 0.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'center' }}
+            >
+                {animation.authorEmail || '–'}
+            </Typography>
+
             <Box onMouseEnter={() => setPlaying(true)} onMouseLeave={() => setPlaying(false)}>
                 {playing ? (
                     <AnimationPreview animation={animation} size="gallery" style={{ opacity: 1 }} offColor="black" />
@@ -78,30 +54,31 @@ export default function AdminGalleryItem(
                 )}
             </Box>
 
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: 1.5, width: '100%' }}>
+            {published ? (
+                <Button
+                    size="small"
+                    variant="text"
+                    color="error"
+                    onClick={() => onUnpublish(animation)}
+                    startIcon={<DeleteIcon />}
+                    disabled={busy}
+                    sx={{ mt: 1.25, width: '100%' }}
+                >
+                    {t('admin_gallery.unpublish')}
+                </Button>
+            ) : (
                 <Button
                     size="small"
                     variant="outlined"
                     color="primary"
-                    onClick={handlePrimaryClick}
-                    startIcon={actionIcons[primaryAction]}
-                    disabled={buttonsDisabled}
+                    onClick={() => onPublish(animation)}
+                    startIcon={<AddIcon />}
+                    disabled={busy}
+                    sx={{ mt: 1.25, width: '100%' }}
                 >
-                    {getActionLabel(t, primaryAction)}
+                    {t('admin_gallery.publish')}
                 </Button>
-
-                {secondaryAction && handleSecondary ? (
-                    <Button
-                        size="small"
-                        variant="text"
-                        color="primary"
-                        onClick={handleSecondaryClick}
-                        startIcon={actionIcons[secondaryAction]}
-                    >
-                        {getActionLabel(t, secondaryAction)}
-                    </Button>
-                ) : null}
-            </Box>
+            )}
         </GalleryCardContent>
     )
 }

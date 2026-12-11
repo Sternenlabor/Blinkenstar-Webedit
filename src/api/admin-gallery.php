@@ -1,12 +1,10 @@
 <?php
 require_once __DIR__ . '/includes/common.php';
-Auth::checkAdmin();
+require_once __DIR__ . '/includes/Gallery.php';
+Auth::checkAdmin($pdo);
 
-$gallery = $pdo->query("
-    SELECT A.*, U.email AS author_email 
-    FROM animations A 
-    JOIN users U ON A.user_id = U.id 
-    ORDER BY A.creation_date DESC
-")->fetchAll();
-
-ApiResponse::send($gallery);
+try {
+    ApiResponse::send(Gallery::allUserAnimations($pdo));
+} catch (PDOException $e) {
+    ApiResponse::error('Database error: ' . $e->getMessage(), 500);
+}

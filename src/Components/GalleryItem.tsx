@@ -2,6 +2,7 @@ import React, { useState, Node, useCallback } from 'react';
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import AddIcon from '@mui/icons-material/Add'
+import DeleteIcon from '@mui/icons-material/Delete'
 import RemoveIcon from '@mui/icons-material/Remove'
 import Frame from './Frame'
 import AnimationPreview from './AnimationPreview'
@@ -20,7 +21,10 @@ type Props = {
     offColor?: string,
     clickIcon?: "add" | "remove",
     clickLabel?: string,
-    onClick?: ((animation: Animation) => unknown)
+    onClick?: ((animation: Animation) => unknown),
+    // Admins: removes the entry from the public gallery
+    removeLabel?: string,
+    onRemove?: ((animation: Animation) => unknown)
 };
 
 function GalleryItem(
@@ -30,7 +34,9 @@ function GalleryItem(
         offColor = 'black',
         clickIcon = 'add',
         clickLabel = '',
-        onClick
+        onClick,
+        removeLabel = '',
+        onRemove
     }: Props
 ): Node {
     const [playing, setPlaying] = useState(false)
@@ -55,9 +61,17 @@ function GalleryItem(
                 )}
             </Box>
 
-            <Button size="small" variant="outlined" color="primary" onClick={handleClick} sx={{ mt: 1.25, width: '100%' }} startIcon={actionIcons[clickIcon]}>
-                {clickLabel}
-            </Button>
+            {onClick ? (
+                <Button size="small" variant="outlined" color="primary" onClick={handleClick} sx={{ mt: 1.25, width: '100%' }} startIcon={actionIcons[clickIcon]}>
+                    {clickLabel}
+                </Button>
+            ) : null}
+
+            {onRemove ? (
+                <Button size="small" variant="text" color="error" onClick={() => onRemove(animation)} sx={{ mt: 0.5, width: '100%' }} startIcon={<DeleteIcon />}>
+                    {removeLabel}
+                </Button>
+            ) : null}
         </GalleryCardContent>
     )
 }

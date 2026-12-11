@@ -35,6 +35,7 @@ export function mapAnimationToLocal(doc: any): Animation {
     }
     if (doc.originalId) result.originalId = doc.originalId
     if (doc.author) result.author = doc.author
+    if (doc.authorEmail) result.authorEmail = doc.authorEmail
     if (doc.creationDate) result.creationDate = doc.creationDate
     if (doc.reviewedAt) result.reviewedAt = doc.reviewedAt
     if (doc.modifiedAt) result.modifiedAt = doc.modifiedAt
@@ -137,35 +138,75 @@ export async function fetchPublicGallery(): Promise<Animation[]> {
 }
 
 /**
- * Publish/unpublish operations
+ * Read a JSON answer of the API; a failed request throws the API's error message.
  */
-export async function publishToGallery(animation: Animation): Promise<void> {
-    await fetch(`${API_URL}/gallery.php`, {
-        credentials: 'include', // ensure cookies (including auth) are sent
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(mapAnimationToRemote(animation))
-    })
-}
-export async function unpublishFromGallery(id: string): Promise<void> {
-    await fetch(`${API_URL}/gallery.php`, {
-        credentials: 'include', // ensure cookies (including auth) are sent
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id })
-    })
+async function readApiResponse(res: Response, fallbackMessage: string): Promise<any> {
+    // A PHP fatal error answers with an empty body, so fall back to the generic message
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+        throw new Error(data.error || fallbackMessage)
+    }
+    return data
 }
 
 /**
- * Admin “review” toggle
+ * Admins publish any user's animation (by its id in the animations table); returns the gallery entry.
  */
-export async function reviewAnimationRemote(author: string, id: string, reviewedAt: number | null): Promise<void> {
-    await fetch(`${API_URL}/review.php`, {
+export async function publishToGallery(animationId: string): Promise<Animation> {
+    const res = await fetch(`${API_URL}/gallery.php`, {
         credentials: 'include', // ensure cookies (including auth) are sent
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ author, id, reviewedAt })
+        body: JSON.stringify({ animationId })
     })
+    return mapAnimationToLocal(await readApiResponse(res, 'Publishing failed'))
+}
+
+/**
+ * Admins remove any gallery entry (by its gallery id).
+ */
+export async function unpublishFromGallery(galleryId: string): Promise<void> {
+    const res = await fetch(`${API_URL}/gallery.php?id=${encodeURIComponent(galleryId)}`, {
+        credentials: 'include', // ensure cookies (including auth) are sent
+        method: 'DELETE'
+    })
+    // Already removed (e.g. by another admin) is what was asked for
+    if (res.status === 404) {
+        return
+    }
+    await readApiResponse(res, 'Removing failed')
+}
+
+export type AdminUser = {
+    id: number
+    email: string
+    admin: boolean
+    createdAt: number | null
+    animationCount: number
+    isSelf: boolean
+}
+
+/**
+ * All users with their admin role, for the admin view.
+ */
+export async function fetchAdminUsers(): Promise<AdminUser[]> {
+    const res = await fetch(`${API_URL}/admin-users.php`, { credentials: 'include' })
+    const data = await readApiResponse(res, 'Loading users failed')
+    return Array.isArray(data) ? data : []
+}
+
+/**
+ * Grant or remove a user's admin role; answers with the updated user list.
+ */
+export async function setUserAdminRemote(userId: number, admin: boolean): Promise<AdminUser[]> {
+    const res = await fetch(`${API_URL}/admin-users.php`, {
+        credentials: 'include',
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, admin })
+    })
+    const data = await readApiResponse(res, 'Changing the admin role failed')
+    return Array.isArray(data) ? data : []
 }
 
 /**
@@ -175,13 +216,6 @@ export async function fetchAdminGalleryRemote(): Promise<Animation[]> {
     const res = await fetch(`${API_URL}/admin-gallery.php`, {
         credentials: 'include' // ensure cookies (including auth) are sent
     })
-    if (!res.ok) {
-        // Log the error (e.g. status and response text) for visibility during development
-        const errorText = await res.text()
-        console.error(`Failed to load admin gallery (${res.status} ${res.statusText}): ${errorText}`)
-        // Return an empty array so downstream code handles it gracefully
-        return []
-    }
-    const data = await res.json()
-    return data.map(mapAnimationToLocal)
+    const data = await readApiResponse(res, 'Loading user animations failed')
+    return Array.isArray(data) ? data.map(mapAnimationToLocal) : []
 }

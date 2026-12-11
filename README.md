@@ -42,7 +42,7 @@ This project now uses a REST API built in PHP with MySQL on a standard LAMP stac
     - `public_gallery`
 
 2. **Deploy the API:**  
-   Place the PHP scripts (db.php, signup.php, login.php, logout.php, user.php, animations.php, animation.php, gallery.php, admin-gallery.php, review.php) in an `/api` directory on your LAMP server and adjust the database credentials in **db.php** accordingly.
+   Place the PHP scripts (db.php, signup.php, login.php, logout.php, user.php, animations.php, animation.php, gallery.php, admin-gallery.php, admin-users.php and the `includes/` folder) in an `/api` directory on your LAMP server and adjust the database credentials in **db.php** accordingly.
 
 3. **Session & Security:**  
    Ensure PHP sessions are enabled and configure your server to use HTTPS in production.  
@@ -61,6 +61,23 @@ Deploy the contents of the `public` directory to your web server.
 ##### Backend Deployment
 
 Deploy your PHP API scripts (in the `/api` directory) on your LAMP stack. Confirm that your database is properly set up and that your Apache (or similar) server is configured to serve these scripts (including any URL rewriting if desired).
+
+## Administrators
+
+Administrators (`users.is_admin = 1`) see two extra entries in the sidebar:
+
+- **User Management** (`/admin/users`): make other users administrators or remove the role again. Nobody can remove their own role, so there is always at least one administrator.
+- **Admin Gallery** (`/gallery/admin`): all saved animations of all users. Administrators publish any of them to the public gallery and remove any gallery entry, also directly on the gallery page.
+
+While the database has no administrator at all, the initial admin account (see `src/api/includes/UserRoles.php`) gets the role on its next login or page load. To make an account administrator by hand, run `UPDATE users SET is_admin = 1 WHERE email = '…';` in the database.
+
+![User Management with the own role locked](docs/images/admin-users.jpg)
+
+![Admin Gallery: all users' animations next to the public gallery](docs/images/admin-gallery.jpg)
+
+Screenshots: local dev server with a SQLite test database and example accounts, 11.12.2026.
+
+For local tests without MySQL, start the API with `BLINKENSTAR_DB_DSN=sqlite:/path/to/test.sqlite`; `phpApiTestSupport.js` creates a matching SQLite schema.
 
 ## WebMCP
 

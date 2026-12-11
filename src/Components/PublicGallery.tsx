@@ -4,10 +4,11 @@ import UUID from 'uuid-js'
 import { useTranslation } from 'react-i18next'
 import Box from '@mui/material/Box'
 import Gallery from './Gallery'
+import useGalleryRemoval from './gallery/useGalleryRemoval'
 import { addAnimation } from 'Actions/animations'
 import { loadGallery } from 'Actions/gallery'
 import type { Animation } from 'Reducer'
-import { Typography } from '@mui/material'
+import { Alert, Typography } from '@mui/material'
 
 const style = {
     canvas: { padding: 20 },
@@ -18,8 +19,11 @@ export default function PublicGallery(): Node {
     const dispatch = useDispatch()
     const { t } = useTranslation()
     const uid = useSelector((state) => state.uid)
+    const admin = useSelector((state) => state.admin)
     const gallery = useSelector((state) => state.gallery)
     const [loading, setLoading] = useState<boolean>(true)
+    const [error, setError] = useState<string>('')
+    const removeFromGallery = useGalleryRemoval(setError)
 
     useEffect(() => {
         let isActive = true
@@ -45,6 +49,7 @@ export default function PublicGallery(): Node {
                 ...animation,
                 id: UUID.create().toString(),
                 author: undefined,
+                originalId: undefined,
                 animation: { ...animation.animation }
             }
             dispatch(addAnimation(cleaned, uid))
@@ -60,6 +65,11 @@ export default function PublicGallery(): Node {
 
     return (
         <Box sx={style.canvas}>
+            {error ? (
+                <Alert severity="error" onClose={() => setError('')} sx={{ mb: 2 }}>
+                    {error}
+                </Alert>
+            ) : null}
             {loading ? (
                 <Box sx={style.loading}>
                     <Typography variant="h5">{t('gallery.loading', 'Loading...')}</Typography>
@@ -69,7 +79,13 @@ export default function PublicGallery(): Node {
                     <Typography variant="h5">{t('gallery.no_animations', 'No animations available yet')}</Typography>
                 </Box>
             ) : (
-                <Gallery gallery={items} clickLabel={t('gallery.copy_animation', 'Copy to library')} onClick={copyToLibrary} />
+                <Gallery
+                    gallery={items}
+                    clickLabel={t('gallery.copy_animation', 'Copy to library')}
+                    onClick={copyToLibrary}
+                    removeLabel={t('admin_gallery.unpublish')}
+                    onRemove={admin ? removeFromGallery : undefined}
+                />
             )}
         </Box>
     )

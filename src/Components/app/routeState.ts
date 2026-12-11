@@ -1,7 +1,11 @@
 
-export type AppView = "webedit" | "gallery" | "admingallery";
+export type AppView = "webedit" | "gallery" | "admingallery" | "adminusers";
 
 export function getActiveView(pathname: string): AppView {
+    if (pathname.startsWith('/admin/')) {
+        return 'adminusers'
+    }
+
     if (pathname.startsWith('/gallery/admin')) {
         return 'admingallery'
     }
