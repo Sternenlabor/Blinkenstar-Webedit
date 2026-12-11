@@ -43,6 +43,8 @@
         "clear_library": "Delete All",
         "delete_animation": "Delete {{name}}",
         "reorder_animation": "Reorder animation",
+        "resize_sidebar": "Sidebar width",
+        "resize_sidebar_hint": "Drag to make the sidebar wider or narrower. Double-click: default width",
         "login": "Login",
         "logout": "Logout",
         "github": "GitHub repository"

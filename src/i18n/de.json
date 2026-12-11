@@ -43,6 +43,8 @@
         "clear_library": "Alle Löschen",
         "delete_animation": "{{name}} löschen",
         "reorder_animation": "Animation verschieben",
+        "resize_sidebar": "Breite der Seitenleiste",
+        "resize_sidebar_hint": "Ziehen, um die Seitenleiste breiter oder schmaler zu machen. Doppelklick: Standardbreite",
         "login": "Login",
         "logout": "Logout",
         "github": "GitHub-Repository"

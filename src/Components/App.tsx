@@ -17,6 +17,8 @@ import RightMenu from './RightMenu'
 import { getActiveView, getCurrentAnimationId } from './app/routeState'
 import type { AppView } from './app/routeState'
 import useSharedAnimationImport from './app/useSharedAnimationImport'
+import useSidebarWidth from './app/useSidebarWidth'
+import SidebarResizeHandle from './app/SidebarResizeHandle'
 import { setWebMcpNavigator } from 'Services/webmcp/editorRuntime'
 
 // Custom MUI theme...
@@ -63,7 +65,8 @@ function AppLayout(): Node {
 
     const activeView: AppView = getActiveView(location.pathname)
     const currentAnimationId = getCurrentAnimationId(location.pathname, activeView)
-    const drawerWidth = 240
+    const sidebar = useSidebarWidth()
+    const drawerWidth = sidebar.width
 
     return (
         <Box sx={{ display: 'flex', width: '100%', height: '100%' }}>
@@ -94,11 +97,29 @@ function AppLayout(): Node {
                     '& .MuiDrawer-paper': {
                         width: drawerWidth,
                         boxSizing: 'border-box',
-                        top: { xs: theme.spacing(7), sm: theme.spacing(8) }
+                        top: { xs: theme.spacing(7), sm: theme.spacing(8) },
+                        // End at the viewport bottom instead of 100% height below the app bar.
+                        bottom: 0,
+                        height: 'auto',
+                        // The resize handle draws the edge line and overhangs it, so the menu scrolls inside instead.
+                        borderRight: 'none',
+                        overflow: 'visible'
                     }
                 }}
             >
-                <Menu active={activeView} currentAnimationId={currentAnimationId} />
+                <Box sx={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', mr: '2px' }}>
+                    <Menu active={activeView} currentAnimationId={currentAnimationId} />
+                </Box>
+                {drawerOpen && (
+                    <SidebarResizeHandle
+                        width={drawerWidth}
+                        minWidth={sidebar.minWidth}
+                        maxWidth={sidebar.maxWidth}
+                        onResize={sidebar.resize}
+                        onResizeEnd={sidebar.commit}
+                        onReset={sidebar.reset}
+                    />
+                )}
             </Drawer>
 
             <Box component="main" sx={{ flexGrow: 1, ml: drawerOpen ? `${drawerWidth}px` : 0, minWidth: 0 }}>
