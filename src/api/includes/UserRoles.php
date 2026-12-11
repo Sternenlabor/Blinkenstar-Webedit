@@ -2,8 +2,8 @@
 require_once __DIR__ . '/ApiException.php';
 
 /**
- * Admin roles: admins grant and remove the role of other users.
- * Nobody can remove their own admin role, so there is always at least one admin.
+ * Admin roles: admins grant and remove the role of other users and delete other accounts.
+ * Nobody can remove their own admin role or delete themselves, so there is always at least one admin.
  */
 class UserRoles
 {
@@ -83,33 +83,60 @@ class UserRoles
      */
     public static function setAdmin(PDO $pdo, $actorId, $targetId, $admin)
     {
-        $actorId = (int)$actorId;
-        $targetId = (int)$targetId;
         $admin = (bool)$admin;
 
-        if ($actorId === $targetId && !$admin) {
+        if ((int)$actorId === (int)$targetId && !$admin) {
             throw new ApiException('You cannot remove your own admin role', 400);
         }
 
+        self::changeUser($pdo, $actorId, $targetId, function () use ($pdo, $targetId, $admin) {
+            $pdo->prepare('UPDATE users SET is_admin = ? WHERE id = ?')->execute([$admin ? 1 : 0, (int)$targetId]);
+        });
+    }
+
+    /**
+     * Deletes the account $targetId and its animations on behalf of the admin $actorId; nobody can delete themselves.
+     * Published gallery entries stay: they move to the deleting admin instead of disappearing with the account.
+     */
+    public static function deleteUser(PDO $pdo, $actorId, $targetId)
+    {
+        if ((int)$actorId === (int)$targetId) {
+            throw new ApiException('You cannot delete yourself', 400);
+        }
+
+        self::changeUser($pdo, $actorId, $targetId, function () use ($pdo, $actorId, $targetId) {
+            $pdo->prepare('UPDATE public_gallery SET author_id = ? WHERE author_id = ?')->execute([(int)$actorId, (int)$targetId]);
+            // Explicit, so it does not depend on the foreign key cascade of the live schema
+            $pdo->prepare('DELETE FROM animations WHERE user_id = ?')->execute([(int)$targetId]);
+            $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([(int)$targetId]);
+        });
+    }
+
+    /**
+     * Runs $change in a transaction after checking that $actorId is an admin and $targetId exists;
+     * rolls back if no admin would be left.
+     */
+    private static function changeUser(PDO $pdo, $actorId, $targetId, callable $change)
+    {
         $lock = self::rowLockClause($pdo);
         $pdo->beginTransaction();
 
         try {
-            // Locking the acting admin's row first means two admins removing each other at the same
-            // time cannot both succeed: the second one sees that it is no longer an admin.
+            // Locking the acting admin's row first means two admins removing or deleting each other at the
+            // same time cannot both succeed: the second one sees that it is no longer an admin.
             $stmt = $pdo->prepare("SELECT is_admin FROM users WHERE id = ?$lock");
-            $stmt->execute([$actorId]);
+            $stmt->execute([(int)$actorId]);
             if ((int)$stmt->fetchColumn() !== 1) {
                 throw new ApiException('Admin privileges required', 403);
             }
 
             $stmt = $pdo->prepare("SELECT id FROM users WHERE id = ?$lock");
-            $stmt->execute([$targetId]);
+            $stmt->execute([(int)$targetId]);
             if ($stmt->fetchColumn() === false) {
                 throw new ApiException('User not found', 404);
             }
 
-            $pdo->prepare('UPDATE users SET is_admin = ? WHERE id = ?')->execute([$admin ? 1 : 0, $targetId]);
+            $change();
 
             if (self::countAdmins($pdo) < 1) {
                 throw new ApiException('At least one admin is required', 409);

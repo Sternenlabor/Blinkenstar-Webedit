@@ -140,3 +140,28 @@ test('setUserAdminRemote reports a refused change', async () => {
         }
     )
 })
+
+test('deleteUserRemote deletes by user id and returns the remaining users', async () => {
+    const { deleteUserRemote } = loadDbModule()
+    const users = [{ id: 1, email: 'admin@example.com', admin: true, createdAt: null, animationCount: 0, isSelf: true }]
+
+    await withFetch(
+        () => jsonResponse(200, users),
+        async (requests) => {
+            assert.deepEqual(await deleteUserRemote(3), users)
+            assert.equal(requests[0].options.method, 'DELETE')
+            assert.match(requests[0].url, /\/admin-users\.php\?id=3$/)
+        }
+    )
+})
+
+test('deleteUserRemote reports a refused deletion', async () => {
+    const { deleteUserRemote } = loadDbModule()
+
+    await withFetch(
+        () => jsonResponse(400, { error: 'You cannot delete yourself' }),
+        async () => {
+            await assert.rejects(deleteUserRemote(1), /cannot delete yourself/)
+        }
+    )
+})

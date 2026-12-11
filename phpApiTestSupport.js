@@ -44,7 +44,9 @@ CREATE TABLE public_gallery (
 `
 
 const PHP_PRELUDE = `
+require 'src/api/includes/ApiResponse.php';
 require 'src/api/includes/UserRoles.php';
+require 'src/api/includes/Auth.php';
 require 'src/api/includes/Gallery.php';
 $pdo = new PDO('sqlite:' . getenv('TEST_DB_PATH'), null, null, [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,

@@ -210,6 +210,18 @@ export async function setUserAdminRemote(userId: number, admin: boolean): Promis
 }
 
 /**
+ * Delete another user's account and animations; answers with the updated user list.
+ */
+export async function deleteUserRemote(userId: number): Promise<AdminUser[]> {
+    const res = await fetch(`${API_URL}/admin-users.php?id=${encodeURIComponent(userId)}`, {
+        credentials: 'include',
+        method: 'DELETE'
+    })
+    const data = await readApiResponse(res, 'Deleting the user failed')
+    return Array.isArray(data) ? data : []
+}
+
+/**
  * Fetch *all* users’ animations for the Admin view
  */
 export async function fetchAdminGalleryRemote(): Promise<Animation[]> {

@@ -228,3 +228,68 @@ test('the admin list shows every user animation with its author', () => {
         assert.equal(animation.modifiedAt, animation.creationDate * 1000 + 24 * 60 * 60 * 1000)
     })
 })
+
+const deleteUser = (dbPath, actorId, targetId) =>
+    runPhp(
+        dbPath,
+        `echo json_encode(attempt(function () use ($pdo) { UserRoles::deleteUser($pdo, ${actorId}, ${targetId}); return UserRoles::listUsers($pdo, ${actorId}); }));`
+    )
+
+const deletionRows = {
+    users,
+    animations: [
+        { id: 'user-anim-1', user_id: 3, type: 'text', text: 'One' },
+        { id: 'user-anim-2', user_id: 3, type: 'text', text: 'Two' },
+        { id: 'admin-anim', user_id: 1, type: 'text', text: 'Admin' }
+    ],
+    gallery: [{ id: 'pub-1', original_id: 'user-anim-1', author_id: 3, type: 'text', text: 'One', frames_data: '[]' }]
+}
+
+test('an admin deletes another user with their animations, published gallery entries stay', () => {
+    withDatabase(deletionRows, (dbPath) => {
+        const result = deleteUser(dbPath, 1, 3)
+        const after = runPhp(
+            dbPath,
+            "echo json_encode([$pdo->query('SELECT id FROM animations ORDER BY id')->fetchAll(PDO::FETCH_COLUMN), $pdo->query('SELECT id, author_id FROM public_gallery')->fetchAll()]);"
+        )
+
+        assert.equal(result.ok, true)
+        assert.deepEqual(
+            result.value.map((user) => user.email),
+            ['admin@example.com', 'second-admin@example.com']
+        )
+        assert.deepEqual(after, [['admin-anim'], [{ id: 'pub-1', author_id: 1 }]])
+    })
+})
+
+test('an admin can delete another admin, but nobody can delete themselves', () => {
+    withDatabase({ users }, (dbPath) => {
+        const self = deleteUser(dbPath, 1, 1)
+        const otherAdmin = deleteUser(dbPath, 1, 2)
+
+        assert.deepEqual({ ok: self.ok, status: self.status }, { ok: false, status: 400 })
+        assert.equal(otherAdmin.ok, true)
+        assert.equal(runPhp(dbPath, 'echo json_encode(UserRoles::countAdmins($pdo));'), 1)
+    })
+})
+
+test('non-admins cannot delete users and unknown users are reported', () => {
+    withDatabase({ users }, (dbPath) => {
+        const byUser = deleteUser(dbPath, 3, 2)
+        const unknown = deleteUser(dbPath, 1, 99)
+
+        assert.deepEqual({ ok: byUser.ok, status: byUser.status }, { ok: false, status: 403 })
+        assert.deepEqual({ ok: unknown.ok, status: unknown.status }, { ok: false, status: 404 })
+        assert.equal(runPhp(dbPath, "echo json_encode((int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn());"), 3)
+    })
+})
+
+test('a session of a deleted account is no longer accepted', () => {
+    withDatabase({ users }, (dbPath) => {
+        const existing = runPhp(dbPath, "$_SESSION = ['user_id' => 3]; Auth::checkLoggedIn($pdo); echo json_encode('accepted');")
+        const deleted = runPhp(dbPath, "$_SESSION = ['user_id' => 99]; Auth::checkLoggedIn($pdo); echo json_encode('accepted');")
+
+        assert.equal(existing, 'accepted')
+        assert.deepEqual(deleted, { error: 'Unauthorized' })
+    })
+})

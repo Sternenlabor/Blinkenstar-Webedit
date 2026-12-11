@@ -66,12 +66,12 @@ Deploy your PHP API scripts (in the `/api` directory) on your LAMP stack. Confir
 
 Administrators (`users.is_admin = 1`) see two extra entries in the sidebar:
 
-- **User Management** (`/admin/users`): make other users administrators or remove the role again. Nobody can remove their own role, so there is always at least one administrator.
+- **User Management** (`/admin/users`): make other users administrators, remove the role again or delete users. Deleting removes the account and its animations; entries it has in the public gallery stay and move to the deleting administrator. Nobody can remove their own role or delete themselves, so there is always at least one administrator.
 - **Admin Gallery** (`/gallery/admin`): all saved animations of all users. Administrators publish any of them to the public gallery and remove any gallery entry, also directly on the gallery page.
 
 While the database has no administrator at all, the initial admin account (see `src/api/includes/UserRoles.php`) gets the role on its next login or page load. To make an account administrator by hand, run `UPDATE users SET is_admin = 1 WHERE email = '…';` in the database.
 
-![User Management with the own role locked](docs/images/admin-users.jpg)
+![User Management with the own role and deletion locked](docs/images/admin-users.jpg)
 
 ![Admin Gallery: all users' animations next to the public gallery](docs/images/admin-gallery.jpg)
 

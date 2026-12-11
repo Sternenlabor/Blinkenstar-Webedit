@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/common.php';
-Auth::checkLoggedIn();
+Auth::checkLoggedIn($pdo);
 
 $method = $_SERVER['REQUEST_METHOD'];
 $animationId = $_GET['id'] ?? null;

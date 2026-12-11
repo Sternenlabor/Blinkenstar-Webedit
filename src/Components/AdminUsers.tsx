@@ -1,9 +1,10 @@
-import React, { useState, Node } from 'react';
+import React, { useState, Node } from 'react'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Chip from '@mui/material/Chip'
+import IconButton from '@mui/material/IconButton'
 import Paper from '@mui/material/Paper'
 import Switch from '@mui/material/Switch'
 import Table from '@mui/material/Table'
@@ -15,6 +16,7 @@ import TableRow from '@mui/material/TableRow'
 import TextField from '@mui/material/TextField'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
+import DeleteIcon from '@mui/icons-material/Delete'
 import AdminOnlyNotice from './admin/AdminOnlyNotice'
 import useAdminUsers from './admin/useAdminUsers'
 import type { AdminUser } from '../db'
@@ -23,11 +25,11 @@ function formatDate(seconds: number | null, language: string): string {
     return seconds ? new Date(seconds * 1000).toLocaleDateString(language) : '–'
 }
 
-/** Admins grant and remove the admin role of other users; their own role cannot be removed. */
+/** Admins grant and remove the admin role of other users and delete other accounts, but never their own. */
 export default function AdminUsers(): Node {
     const { t, i18n } = useTranslation()
     const admin: boolean = useSelector((state) => state.admin)
-    const { users, loading, error, pendingUserId, clearError, setAdmin } = useAdminUsers(admin)
+    const { users, loading, error, pendingUserId, clearError, setAdmin, deleteUser } = useAdminUsers(admin)
     const [query, setQuery] = useState<string>('')
 
     if (!admin) {
@@ -71,21 +73,33 @@ export default function AdminUsers(): Node {
                             <TableCell>{t('admin_users.registered')}</TableCell>
                             <TableCell align="right">{t('admin_users.animations')}</TableCell>
                             <TableCell align="center">{t('admin_users.admin')}</TableCell>
+                            <TableCell align="center">{t('admin_users.delete')}</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {loading ? (
                             <TableRow>
-                                <TableCell colSpan={4}>{t('admin_users.loading')}</TableCell>
+                                <TableCell colSpan={5}>{t('admin_users.loading')}</TableCell>
                             </TableRow>
                         ) : visibleUsers.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={4}>{t('admin_users.no_users')}</TableCell>
+                                <TableCell colSpan={5}>{t('admin_users.no_users')}</TableCell>
                             </TableRow>
                         ) : (
                             visibleUsers.map((user) => {
                                 // Removing your own role is not allowed, so there is always at least one admin
                                 const locked = user.isSelf && user.admin
+                                const deleteButton = (
+                                    <IconButton
+                                        color="error"
+                                        size="small"
+                                        disabled={user.isSelf || pendingUserId !== null}
+                                        onClick={() => deleteUser(user)}
+                                        aria-label={t('admin_users.delete_label', { email: user.email })}
+                                    >
+                                        <DeleteIcon fontSize="small" />
+                                    </IconButton>
+                                )
                                 const toggle = (
                                     <Switch
                                         checked={user.admin}
@@ -110,6 +124,15 @@ export default function AdminUsers(): Node {
                                                 </Tooltip>
                                             ) : (
                                                 toggle
+                                            )}
+                                        </TableCell>
+                                        <TableCell align="center">
+                                            {user.isSelf ? (
+                                                <Tooltip title={t('admin_users.own_delete_hint')}>
+                                                    <span>{deleteButton}</span>
+                                                </Tooltip>
+                                            ) : (
+                                                deleteButton
                                             )}
                                         </TableCell>
                                     </TableRow>

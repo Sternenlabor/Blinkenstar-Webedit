@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/common.php';
-Auth::checkLoggedIn();
+Auth::checkLoggedIn($pdo);
 
 try {
     switch ($_SERVER['REQUEST_METHOD']) {

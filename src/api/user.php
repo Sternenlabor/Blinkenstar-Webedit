@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/common.php';
-Auth::checkLoggedIn();
+Auth::checkLoggedIn($pdo);
 
 $userId = $_SESSION['user_id'];
 // Session restore on page load: the initial admin gets the role back if the site has no admin

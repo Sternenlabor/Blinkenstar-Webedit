@@ -20,6 +20,18 @@ try {
             ApiResponse::send(UserRoles::listUsers($pdo, $_SESSION['user_id']));
             break;
 
+        case 'DELETE':
+            // admin-users.php?id=7 deletes the account and its animations; answers with the updated list
+            $userId = $_GET['id'] ?? null;
+
+            if (!is_numeric($userId)) {
+                ApiResponse::error('User ID is required');
+            }
+
+            UserRoles::deleteUser($pdo, $_SESSION['user_id'], $userId);
+            ApiResponse::send(UserRoles::listUsers($pdo, $_SESSION['user_id']));
+            break;
+
         default:
             ApiResponse::error('Method not allowed', 405);
     }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { fetchAdminUsers, setUserAdminRemote } from '../../db'
+import { deleteUserRemote, fetchAdminUsers, setUserAdminRemote } from '../../db'
 import type { AdminUser } from '../../db'
 
 type AdminUsersState = {
@@ -10,9 +10,10 @@ type AdminUsersState = {
     pendingUserId: number | null
     clearError: () => void
     setAdmin: (user: AdminUser, admin: boolean) => Promise<void>
+    deleteUser: (user: AdminUser) => Promise<void>
 }
 
-/** Loads all users (only while `enabled`, i.e. for admins) and changes their admin role. */
+/** Loads all users (only while `enabled`, i.e. for admins), changes their admin role and deletes accounts. */
 export default function useAdminUsers(enabled: boolean): AdminUsersState {
     const { t } = useTranslation()
     const [users, setUsers] = useState<AdminUser[]>([])
@@ -52,7 +53,26 @@ export default function useAdminUsers(enabled: boolean): AdminUsersState {
         [t]
     )
 
+    const deleteUser = useCallback(
+        async (user: AdminUser) => {
+            const message = t('admin_users.confirm_delete', { email: user.email, count: user.animationCount })
+            if (!window.confirm(message)) {
+                return
+            }
+
+            setPendingUserId(user.id)
+            try {
+                setUsers(await deleteUserRemote(user.id))
+            } catch (deleteError) {
+                setError(t('admin_users.delete_error', { email: user.email, message: deleteError.message }))
+            } finally {
+                setPendingUserId(null)
+            }
+        },
+        [t]
+    )
+
     const clearError = useCallback(() => setError(''), [])
 
-    return { users, loading, error, pendingUserId, clearError, setAdmin }
+    return { users, loading, error, pendingUserId, clearError, setAdmin, deleteUser }
 }
