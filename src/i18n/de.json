@@ -90,7 +90,10 @@
         "instructions1": "Verbinde das Audio-Kabel mit deinem Computer und deiner Blinkenstar",
         "instructions2": "Stelle die Lautstärke auf das Maxmimum!",
         "instructions3": "Drücke auf den Übertragen-Button",
-        "transferring_status": "Übertragung läuft... {{progress}}%"
+        "transferring_status": "Übertragung läuft... {{progress}}%",
+        "compatible_status": "Übertragung für ältere Blinkenstars läuft... {{progress}}%",
+        "compatible_hint": "Zeigt dein Blinkenstar schon die neuen Inhalte? Dann ist er fertig und du kannst hier beenden. Ältere Blinkenstars (Firmware vor 1.1) brauchen noch den Rest der Übertragung.",
+        "finish": "Fertig"
     },
     "share_dialog": {
         "title": "Animation teilen",

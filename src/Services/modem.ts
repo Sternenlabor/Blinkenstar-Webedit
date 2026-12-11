@@ -112,33 +112,37 @@ export default class Modem {
         return [animation.speed, (animation.delay << 4) | animation.repeat]
     }
 
+    // The bytes the Blinkenstar stores for one entry: two frame header bytes, two metadata bytes, then one
+    // byte per character or eight column bytes per frame. The fast transfer (modemFast.ts) sends the same bytes.
+    encodeAnimation(animation: Animation): number[] {
+        if (animation.type === 'text') {
+            if (!animation.text) {
+                console.warn('Animation has no text')
+                animation.text = ' '
+            }
+            // $FlowFixMe
+            return [...this._textFrameHeader(animation), ...this._textHeader(animation), ..._.map(animation.text, (char) => char.charCodeAt(0))]
+        }
+
+        if (animation.type === 'pixel') {
+            // d = d.concat(animation.animation.data.toArray());
+            // this caused problem when animation window was not
+            // displayed before transfer (type of data already array)
+            // below a quick fix:
+            var d0 = animation.animation.data,
+                parsed = Array.isArray(d0) ? d0 : d0.toArray()
+            return [...this._animationFrameHeader(animation), ...this._animationHeader(animation), ...parsed]
+        }
+
+        return []
+    }
+
     setData(animations: Map<string, Animation>) {
         const data = _.flatten(
             sortAnimationsByOrder(animations.toList().toArray())
                 .map((animation) => {
-                    let d = [PATTERNCODE1, PATTERNCODE2]
                     console.log(animation)
-                    if (animation.type === 'text') {
-                        if (!animation.text) {
-                            console.warn('Animation has no text')
-                            animation.text = ' '
-                        }
-                        d = d.concat(this._textFrameHeader(animation))
-                        d = d.concat(this._textHeader(animation))
-                        // $FlowFixMe
-                        d = d.concat(_.map(animation.text, (char) => char.charCodeAt(0)))
-                    } else if (animation.type === 'pixel') {
-                        d = d.concat(this._animationFrameHeader(animation))
-                        d = d.concat(this._animationHeader(animation))
-                        // d = d.concat(animation.animation.data.toArray());
-                        // this caused problem when animation window was not
-                        // displayed before transfer (type of data already array)
-                        // below a quick fix:
-                        var d0 = animation.animation.data,
-                            parsed = Array.isArray(d0) ? d0 : d0.toArray()
-                        d = d.concat(parsed)
-                    }
-                    return d
+                    return [PATTERNCODE1, PATTERNCODE2, ...this.encodeAnimation(animation)]
                 })
         )
 

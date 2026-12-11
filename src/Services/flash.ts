@@ -1,17 +1,23 @@
 import createAudioContext from 'ios-safe-audio-context'
 import { fill } from 'lodash'
-import Modem from './modem'
-import ModemLegacy from './modemLegacy'
 import { createFlashAudioContexts } from './flashAudioContexts'
+import { createTransferSignal } from './transferSignal'
 import type { Animation } from 'Reducer'
 import { Map } from 'immutable';
-const { DEFAULT_SAMPLE_RATE, getPlaybackDurationMs, getTransferProgress } = require('./transferProgress')
+const { DEFAULT_SAMPLE_RATE, getPlaybackDurationMs, getTransferStatus } = require('./transferProgress')
 
 var transferActive = 0
+// Ends the playback that is running, see stopTransfer().
+var stopPlayback: (() => void) | null = null
 const audioContexts = createFlashAudioContexts(createAudioContext, DEFAULT_SAMPLE_RATE)
 
+// 'fast': the signal for Blinkenstar firmware 1.1 and later. 'compatible': the signals for older firmware
+// that follow it; a Blinkenstar that already shows the new content does not need them.
+export type TransferPhase = 'fast' | 'compatible'
+
 type TransferCallbacks = {
-    onProgress?: ((progress: number) => unknown),
+    // Progress within the current phase in percent.
+    onProgress?: ((progress: number, phase: TransferPhase) => unknown),
     onComplete?: (() => unknown),
     onError?: ((error: Error) => unknown)
 };
@@ -28,16 +34,11 @@ export default function transfer(animations: Map<string, Animation>, callbacks: 
     transferActive = 1
 
     try {
-        // get data signals for the legacy firmware
-        let modem = new ModemLegacy(animations)
-        let data = modem.generateAudio()
-
-        // get data signals for the v2 firmware
-        let modem2 = new Modem(animations)
-        let data2 = modem2.generateAudio()
+        // The signals for all firmware versions in one piece, the fast one first.
+        const signal = createTransferSignal(animations)
 
         startSilence()
-        playTone(Float32Concat(data2, data), callbacks)
+        playTone(signal.samples, callbacks, signal.fastSamples)
         return true
     } catch (error) {
         transferActive = 0
@@ -49,11 +50,19 @@ export default function transfer(animations: Map<string, Animation>, callbacks: 
     }
 }
 
+// Ends a running transfer and completes it. The dialog offers this once the fast signal is through: a
+// Blinkenstar with firmware 1.1 or later is finished then, the rest is only needed by older firmware.
+export function stopTransfer(): void {
+    if (stopPlayback) {
+        stopPlayback()
+    }
+}
+
 window.playTone = function (array?: Float32Array) {
     playTone(array)
 }
 
-function playTone(array: Float32Array | undefined = window.lastArray, callbacks: TransferCallbacks = {}) {
+function playTone(array: Float32Array | undefined = window.lastArray, callbacks: TransferCallbacks = {}, fastSamples: number = 0) {
     array = array || window.lastArray
     window.lastArray = array
     const audioCtx: AudioContext = audioContexts.getTransferAudioContext()
@@ -63,9 +72,11 @@ function playTone(array: Float32Array | undefined = window.lastArray, callbacks:
     }
 
     var totalDurationMs = getPlaybackDurationMs(array.length, DEFAULT_SAMPLE_RATE)
+    var fastDurationMs = getPlaybackDurationMs(fastSamples, DEFAULT_SAMPLE_RATE)
     var startedAt = Date.now()
     var completed = false
     var progressTimer
+    var completionTimer
 
     var buffer = audioCtx.createBuffer(1, array.length, DEFAULT_SAMPLE_RATE)
     buffer.getChannelData(0).set(array)
@@ -81,10 +92,22 @@ function playTone(array: Float32Array | undefined = window.lastArray, callbacks:
 
         completed = true
         clearInterval(progressTimer)
+        clearTimeout(completionTimer)
+        stopPlayback = null
         transferActive = 0
 
+        // When the user ends the transfer early the rest must not keep playing. At the regular end the
+        // source has stopped already and this changes nothing.
+        source.onended = null
+        try {
+            source.stop()
+        } catch (error) {
+            // Some browsers refuse to stop a source that has ended.
+        }
+        source.disconnect()
+
         if (callbacks.onProgress) {
-            callbacks.onProgress(100)
+            callbacks.onProgress(100, 'compatible')
         }
 
         if (callbacks.onComplete) {
@@ -92,21 +115,23 @@ function playTone(array: Float32Array | undefined = window.lastArray, callbacks:
         }
     }
 
-    if (callbacks.onProgress) {
-        callbacks.onProgress(0)
+    const reportProgress = () => {
+        if (callbacks.onProgress) {
+            const status = getTransferStatus(Date.now() - startedAt, fastDurationMs, totalDurationMs)
+            callbacks.onProgress(status.progress, status.phase)
+        }
     }
 
+    reportProgress()
+
     source.onended = completeTransfer
+    stopPlayback = completeTransfer
     source.start(0)
 
-    progressTimer = setInterval(() => {
-        if (callbacks.onProgress) {
-            callbacks.onProgress(getTransferProgress(Date.now() - startedAt, totalDurationMs))
-        }
-    }, 100)
+    progressTimer = setInterval(reportProgress, 100)
 
     // iOS sometimes misses onended, so finish by elapsed playback time as well.
-    setTimeout(completeTransfer, totalDurationMs + 100)
+    completionTimer = setTimeout(completeTransfer, totalDurationMs + 100)
 }
 
 window.startTest = function (interval) {
@@ -119,14 +144,6 @@ window.startTest = function (interval) {
 
 window.stopTest = function () {
     clearInterval(window.intervalHandler)
-}
-
-function Float32Concat(first, second) {
-    var result = new Float32Array(first.length + second.length)
-    result.set(first)
-    result.set(second, first.length)
-
-    return result
 }
 
 function startSilence() {

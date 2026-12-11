@@ -31,9 +31,14 @@ export default function RightMenu(): Node {
     const uid = useSelector((state) => state.uid)
     const email = useSelector((state) => state.email)
     const [authOpen, setAuthOpen] = useState<boolean>(false)
-    const { closeTransferDialog, confirmTransfer, isTransferring, openTransferDialog, transferOpen, transferProgress } = useTransferDialog(animations)
+    const { closeTransferDialog, confirmTransfer, finishTransfer, isTransferring, openTransferDialog, transferOpen, transferPhase, transferProgress } =
+        useTransferDialog(animations)
 
-    const transferStatus = t('transfer_dialog.transferring_status', { progress: Math.round(transferProgress) })
+    // The transfer plays the fast signal for current Blinkenstars first and the signals for older firmware after it.
+    const compatiblePhase = isTransferring && transferPhase === 'compatible'
+    const transferStatus = t(compatiblePhase ? 'transfer_dialog.compatible_status' : 'transfer_dialog.transferring_status', {
+        progress: Math.round(transferProgress)
+    })
 
     // The prepare_transfer WebMCP tool only opens this dialog; the user still starts the transfer.
     useEffect(() => setWebMcpTransferDialogOpener(openTransferDialog), [openTransferDialog])
@@ -84,11 +89,14 @@ export default function RightMenu(): Node {
 
             <TransferDialog
                 cancelLabel={t('transfer_dialog.cancel')}
+                finishHint={compatiblePhase ? t('transfer_dialog.compatible_hint') : null}
+                finishLabel={t('transfer_dialog.finish')}
                 instructions={flashInstructions}
                 isOpen={transferOpen}
                 isTransferring={isTransferring}
                 onClose={closeTransferDialog}
                 onConfirm={confirmTransfer}
+                onFinish={finishTransfer}
                 progress={transferProgress}
                 statusText={transferStatus}
                 storageUsage={getStorageUsageText(getStorageUsage(animations), t)}

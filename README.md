@@ -83,6 +83,10 @@ For local tests without MySQL, start the API with `BLINKENSTAR_DB_DSN=sqlite:/pa
 
 The editor offers its library to in-browser AI agents through WebMCP: agents can list, create, edit, reorder and delete animations and open the transfer dialog. Tools, browser requirements and the origin trial setup are described in [docs/webmcp.md](docs/webmcp.md).
 
+## Transfer
+
+The library reaches the Blinkenstar as sound through an audio cable. Since version 1.4.0 the editor plays a fast signal for Blinkenstar firmware 1.1 and later, followed by the signals older firmware understands, so nobody has to choose a protocol. Firmware 1.1 has a full library after about half a minute instead of more than three minutes and needs far less volume. The transfer dialog says when a current Blinkenstar is done and offers a `Done` button for the rest of the playback. Details are in [docs/transfer.md](docs/transfer.md).
+
 ## Blinkenstar memory
 
 The Blinkenstar stores up to 7,936 bytes of texts and animations in 32-byte pages. The editor calculates the size of the whole library the way the firmware stores it and refuses new entries, longer texts or extra frames that would not fit. The transfer dialog shows the used memory and blocks a library that is already too big. The warning shows the free memory and how long a smaller text or animation may still be. Details are in [docs/storage.md](docs/storage.md).

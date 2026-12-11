@@ -8,17 +8,23 @@ import DialogTitle from '@mui/material/DialogTitle'
 import Button from '@mui/material/Button'
 import LinearProgress from '@mui/material/LinearProgress'
 import Typography from '@mui/material/Typography'
+import CheckIcon from '@mui/icons-material/Check'
 import CloseIcon from '@mui/icons-material/Close'
 import SendIcon from '@mui/icons-material/Send'
 import type { StorageNoticeText } from '../storage/storageNoticeText'
 
 type Props = {
     cancelLabel: string
+    // Set while the signals for older firmware play: a Blinkenstar that already shows the new content is
+    // done, so the dialog explains that and offers to end the transfer.
+    finishHint: string | null
+    finishLabel: string
     instructions: string[]
     isOpen: boolean
     isTransferring: boolean
     onClose: () => void
     onConfirm: () => void
+    onFinish: () => void
     progress: number
     statusText: string
     // Memory the library takes on the Blinkenstar, and why it cannot be transferred if it is too big.
@@ -30,11 +36,14 @@ type Props = {
 
 export default function TransferDialog({
     cancelLabel,
+    finishHint,
+    finishLabel,
     instructions,
     isOpen,
     isTransferring,
     onClose,
     onConfirm,
+    onFinish,
     progress,
     statusText,
     storageUsage,
@@ -79,14 +88,26 @@ export default function TransferDialog({
                         <Typography variant="body2" gutterBottom sx={{ mt: 2 }}>
                             {statusText}
                         </Typography>
-                        <LinearProgress variant="determinate" value={progress} />
+                        {/* The key restarts the bar without an animation when the second part begins. */}
+                        <LinearProgress key={finishHint ? 'compatible' : 'fast'} variant="determinate" value={progress} />
+                        {finishHint ? (
+                            <Alert severity="info" sx={{ mt: 2 }}>
+                                {finishHint}
+                            </Alert>
+                        ) : null}
                     </React.Fragment>
                 ) : null}
             </DialogContent>
             <DialogActions>
-                <Button variant="text" color="secondary" onClick={onClose} startIcon={<CloseIcon />} disabled={isTransferring}>
-                    {cancelLabel}
-                </Button>
+                {isTransferring && finishHint ? (
+                    <Button variant="text" color="secondary" onClick={onFinish} startIcon={<CheckIcon />}>
+                        {finishLabel}
+                    </Button>
+                ) : (
+                    <Button variant="text" color="secondary" onClick={onClose} startIcon={<CloseIcon />} disabled={isTransferring}>
+                        {cancelLabel}
+                    </Button>
+                )}
                 {/* The firmware would store the entry at the memory end only partly and drop the rest. */}
                 <Button
                     variant="contained"

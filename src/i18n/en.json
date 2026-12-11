@@ -90,7 +90,10 @@
         "instructions1": "Connect the audio cable to the computer and your Blinkenstar",
         "instructions2": "Turn up the volume to maximum!",
         "instructions3": "Click the transfer button",
-        "transferring_status": "Transferring... {{progress}}%"
+        "transferring_status": "Transferring... {{progress}}%",
+        "compatible_status": "Transferring for older Blinkenstars... {{progress}}%",
+        "compatible_hint": "Is your Blinkenstar already showing the new content? Then it is done and you can stop here. Older Blinkenstars (firmware before 1.1) still need the rest of the transfer.",
+        "finish": "Done"
     },
     "share_dialog": {
         "title": "Share",
