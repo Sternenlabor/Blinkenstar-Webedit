@@ -35,10 +35,8 @@ type Props = {
     deleteLabel: string
     dragHandleLabel: string
     itemRef?: (element: HTMLLIElement | null) => void
+    // Starts sorting; the menu follows the pointer from there (see menu/useAnimationDrag).
     onDragPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => void
-    onDragPointerMove: (event: React.PointerEvent<HTMLButtonElement>) => void
-    onDragPointerUp: (event: React.PointerEvent<HTMLButtonElement>) => void
-    onDragPointerCancel: (event: React.PointerEvent<HTMLButtonElement>) => void
 }
 
 function AnimationInMenu({
@@ -50,10 +48,7 @@ function AnimationInMenu({
     deleteLabel,
     dragHandleLabel,
     itemRef,
-    onDragPointerDown,
-    onDragPointerMove,
-    onDragPointerUp,
-    onDragPointerCancel
+    onDragPointerDown
 }: Props): Node {
     const handleRemove = (e: React.MouseEvent) => {
         e.stopPropagation()
@@ -74,10 +69,7 @@ function AnimationInMenu({
                         size="small"
                         aria-label={dragHandleLabel}
                         onClick={(event) => event.stopPropagation()}
-                        onPointerCancel={onDragPointerCancel}
                         onPointerDown={onDragPointerDown}
-                        onPointerMove={onDragPointerMove}
-                        onPointerUp={onDragPointerUp}
                         sx={{ ...style.actionButton, ...style.dragHandle }}
                     >
                         <DragIndicatorIcon />

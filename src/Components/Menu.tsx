@@ -1,4 +1,4 @@
-import React, { ChangeEvent, useCallback, useEffect, useRef, useState, Node } from 'react'
+import React, { ChangeEvent, useCallback, useEffect, useRef, Node } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -15,9 +15,9 @@ import { INITIAL_ANIMATION_TEXT } from '../variables'
 import type { Animation } from 'Reducer'
 import { getDisplayAnimations, shouldSeedPlaceholderLibrary } from './menu/menuLibrary'
 import { importAnimationFiles } from '../animationJsonTransfer'
-import { moveAnimation } from '../animationOrder'
 import { AUTO_PLAY_STATE } from './preview/playback'
 import useStorageGuard from './storage/useStorageGuard'
+import useAnimationDrag from './menu/useAnimationDrag'
 
 type Props = {
     active: string,
@@ -68,11 +68,6 @@ export default function Menu(
     const { t } = useTranslation()
     const syncedUserRef = useRef<string | null>(null)
     const uploadInputRef = useRef<HTMLInputElement | null>(null)
-    const animationItemRefs = useRef<Map<string, HTMLLIElement>>(new Map())
-    const dragOrderRef = useRef<Animation[]>([])
-    const dragChangedRef = useRef(false)
-    const [draggingId, setDraggingId] = useState<string | null>(null)
-    const [dragOrder, setDragOrder] = useState<Animation[] | null>(null)
     const { admitNew } = useStorageGuard()
 
     const animations = useSelector((state) => state.animations)
@@ -99,6 +94,8 @@ export default function Menu(
     }, [animations, dispatch, uid])
 
     const displayAnimations: Animation[] = getDisplayAnimations(animations, uid)
+    const handleReorder = useCallback((order: Animation[]) => dispatch(reorderAnimations(order)), [dispatch])
+    const { listRef, setItemRef, startDrag, draggingId, dragOrder } = useAnimationDrag(displayAnimations, handleReorder)
     const renderedAnimations = dragOrder || displayAnimations
 
     const handleRemove = useCallback(
@@ -166,105 +163,10 @@ export default function Menu(
         [admitNew, dispatch, displayAnimations, navigate, t, uid]
     )
 
-    const setAnimationItemRef = useCallback((animationId: string, element: HTMLLIElement | null) => {
-        if (element) {
-            animationItemRefs.current.set(animationId, element)
-            return
-        }
-
-        animationItemRefs.current.delete(animationId)
-    }, [])
-
-    const getDragTargetIndex = useCallback((clientY: number, currentOrder: Animation[]): number => {
-        for (let index = 0; index < currentOrder.length; index++) {
-            const element = animationItemRefs.current.get(currentOrder[index].id)
-
-            if (!element) {
-                continue
-            }
-
-            const rect = element.getBoundingClientRect()
-            if (clientY < rect.top + rect.height / 2) {
-                return index
-            }
-        }
-
-        return currentOrder.length - 1
-    }, [])
-
-    const handleDragPointerDown = useCallback(
-        (animationId: string) => (event: React.PointerEvent<HTMLButtonElement>) => {
-            if (event.pointerType === 'mouse' && event.button !== 0) {
-                return
-            }
-
-            event.preventDefault()
-            event.stopPropagation()
-            event.currentTarget.setPointerCapture(event.pointerId)
-            dragOrderRef.current = displayAnimations
-            dragChangedRef.current = false
-            setDragOrder(displayAnimations)
-            setDraggingId(animationId)
-        },
-        [displayAnimations]
-    )
-
-    const handleDragPointerMove = useCallback(
-        (event: React.PointerEvent<HTMLButtonElement>) => {
-            if (!draggingId) {
-                return
-            }
-
-            event.preventDefault()
-            event.stopPropagation()
-
-            const currentOrder = dragOrderRef.current
-            const fromIndex = currentOrder.findIndex((animation) => animation.id === draggingId)
-            const toIndex = getDragTargetIndex(event.clientY, currentOrder)
-
-            if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) {
-                return
-            }
-
-            const nextOrder = moveAnimation(currentOrder, fromIndex, toIndex)
-            dragOrderRef.current = nextOrder
-            dragChangedRef.current = true
-            setDragOrder(nextOrder)
-        },
-        [draggingId, getDragTargetIndex]
-    )
-
-    const finishDrag = useCallback(
-        (event: React.PointerEvent<HTMLButtonElement>) => {
-            if (!draggingId) {
-                return
-            }
-
-            event.preventDefault()
-            event.stopPropagation()
-
-            if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                event.currentTarget.releasePointerCapture(event.pointerId)
-            }
-
-            const nextOrder = dragOrderRef.current
-            const changed = dragChangedRef.current
-            dragOrderRef.current = []
-            dragChangedRef.current = false
-            setDraggingId(null)
-            setDragOrder(null)
-
-            if (changed) {
-                dispatch(reorderAnimations(nextOrder))
-            }
-        },
-        [dispatch, draggingId]
-    )
-
     return (
         <Paper sx={styles.wrap} elevation={0}>
             <input ref={uploadInputRef} type="file" accept="application/json,.json" multiple hidden onChange={handleUploadFileChange} />
-            <List sx={{ ...styles.list, userSelect: draggingId ? 'none' : undefined }}>
+            <List ref={listRef} sx={{ ...styles.list, userSelect: draggingId ? 'none' : undefined }}>
                 <MenuActionItem icon={<AddIcon />} label={t('menu.addText')} onClick={() => handleCreateAnimation('text')} />
                 <MenuActionItem icon={<AddIcon />} label={t('menu.addAnimation')} onClick={() => handleCreateAnimation('pixel')} />
                 <MenuActionItem icon={<UploadFileIcon />} label={t('animation_file.upload')} onClick={handleUploadClick} />
@@ -305,11 +207,8 @@ export default function Menu(
                             dragging={animation.id === draggingId}
                             deleteLabel={t('menu.delete_animation', { name: animation.name || animation.text || t('animation.animation') })}
                             dragHandleLabel={t('menu.reorder_animation')}
-                            itemRef={(element) => setAnimationItemRef(animation.id, element)}
-                            onDragPointerDown={handleDragPointerDown(animation.id)}
-                            onDragPointerMove={handleDragPointerMove}
-                            onDragPointerUp={finishDrag}
-                            onDragPointerCancel={finishDrag}
+                            itemRef={(element) => setItemRef(animation.id, element)}
+                            onDragPointerDown={(event) => startDrag(animation.id, event)}
                         />
                         <Divider />
                     </React.Fragment>
