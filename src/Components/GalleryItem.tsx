@@ -1,4 +1,4 @@
-import React, { useState, Node, useCallback } from 'react';
+import React, { Node, useCallback } from 'react';
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import AddIcon from '@mui/icons-material/Add'
@@ -8,6 +8,7 @@ import Frame from './Frame'
 import AnimationPreview from './AnimationPreview'
 import type { Animation } from 'Reducer'
 import GalleryCardContent from './gallery/GalleryCardContent'
+import useOnScreen from './gallery/useOnScreen'
 import { getFrameColumns } from '../utils'
 
 const actionIcons = {
@@ -39,25 +40,22 @@ function GalleryItem(
         onRemove
     }: Props
 ): Node {
-    const [playing, setPlaying] = useState(false)
-
-    const enter = useCallback(() => setPlaying(true), [])
-    const leave = useCallback(() => setPlaying(false), [])
+    const [previewRef, onScreen] = useOnScreen<HTMLDivElement>()
 
     const handleClick = useCallback(() => {
         if (onClick) onClick(animation)
-        setPlaying(false)
     }, [onClick, animation])
 
     const frameCols = getFrameColumns(animation, animation.animation.currentFrame)
 
     return (
         <GalleryCardContent title={animation.name || ''}>
-            <Box onMouseEnter={enter} onMouseLeave={leave}>
-                {!playing ? (
-                    <Frame columns={frameCols} onClick={() => setPlaying(true)} size={size} offColor={offColor} style={{ opacity: 0.5 }} />
-                ) : (
+            <Box ref={previewRef}>
+                {onScreen ? (
                     <AnimationPreview animation={animation} key={animation.id} size={size} offColor={offColor} onClick={handleClick} />
+                ) : (
+                    // Same-sized still frame, so the grid keeps its layout while the entry is off screen
+                    <Frame columns={frameCols} size={size} offColor={offColor} />
                 )}
             </Box>
 
