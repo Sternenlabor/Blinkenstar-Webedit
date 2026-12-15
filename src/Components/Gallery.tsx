@@ -8,6 +8,7 @@ type Props = {
     clickIcon?: "add" | "remove",
     clickLabel?: string,
     onClick?: ((animation: Animation) => unknown),
+    hoverOnly?: boolean,
     removeLabel?: string,
     onRemove?: ((animation: Animation) => unknown)
 };
@@ -18,6 +19,7 @@ function Gallery(
         clickIcon,
         clickLabel,
         onClick,
+        hoverOnly,
         removeLabel,
         onRemove
     }: Props
@@ -32,6 +34,7 @@ function Gallery(
                     clickIcon={clickIcon}
                     clickLabel={clickLabel}
                     onClick={onClick}
+                    hoverOnly={hoverOnly}
                     removeLabel={removeLabel}
                     onRemove={onRemove}
                 />

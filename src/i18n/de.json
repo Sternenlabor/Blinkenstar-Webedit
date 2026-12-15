@@ -106,6 +106,7 @@
     },
     "gallery": {
         "copy_animation": "Kopieren",
+        "hover_only": "Nur bei Mouseover abspielen",
         "loading": "Galerie wird geladen…",
         "no_animations": "Noch keine Animationen verfügbar"
     },

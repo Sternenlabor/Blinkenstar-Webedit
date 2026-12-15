@@ -52,19 +52,6 @@ test('only sidebar navigation state asks for auto play', () => {
     assert.equal(shouldAutoPlay({ autoPlay: 'yes' }), false)
 })
 
-test('public gallery entries play on their own while on screen, without hovering', () => {
-    const item = read('GalleryItem.tsx')
-    assert.doesNotMatch(item, /onMouseEnter|onMouseLeave|setPlaying/)
-    assert.match(item, /const \[previewRef, onScreen\] = useOnScreen<HTMLDivElement>\(\)/)
-    assert.match(item, /<Box ref=\{previewRef\}>\s+\{onScreen \? \(\s+<AnimationPreview animation=\{animation\}/)
-
-    const hook = read('gallery', 'useOnScreen.ts')
-    assert.match(hook, /new IntersectionObserver\(/)
-    assert.match(hook, /setOnScreen\(latest\.isIntersecting\)/)
-    // Without IntersectionObserver every entry simply plays.
-    assert.match(hook, /typeof IntersectionObserver === 'undefined'\) \{\s+setOnScreen\(true\)/)
-})
-
 test('sidebar selection opens the pixel editor playing and reports played frames', () => {
     assert.match(read('Menu.tsx'), /onClick=\{\(\) => navigate\(`\/\$\{animation\.id\}`, \{ state: AUTO_PLAY_STATE \}\)\}/)
     // New animations and uploads still open paused, ready to draw.

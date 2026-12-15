@@ -3,8 +3,11 @@ import { useSelector, useDispatch } from 'react-redux'
 import UUID from 'uuid-js'
 import { useTranslation } from 'react-i18next'
 import Box from '@mui/material/Box'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import Switch from '@mui/material/Switch'
 import Gallery from './Gallery'
 import useGalleryRemoval from './gallery/useGalleryRemoval'
+import useGalleryHoverOnly from './gallery/useGalleryHoverOnly'
 import { addAnimation } from 'Actions/animations'
 import useStorageGuard from './storage/useStorageGuard'
 import { loadGallery } from 'Actions/gallery'
@@ -26,6 +29,7 @@ export default function PublicGallery(): Node {
     const [error, setError] = useState<string>('')
     const removeFromGallery = useGalleryRemoval(setError)
     const { admitNew } = useStorageGuard()
+    const [hoverOnly, setHoverOnly] = useGalleryHoverOnly()
 
     useEffect(() => {
         let isActive = true
@@ -83,13 +87,21 @@ export default function PublicGallery(): Node {
                     <Typography variant="h5">{t('gallery.no_animations', 'No animations available yet')}</Typography>
                 </Box>
             ) : (
-                <Gallery
-                    gallery={items}
-                    clickLabel={t('gallery.copy_animation', 'Copy to library')}
-                    onClick={copyToLibrary}
-                    removeLabel={t('admin_gallery.unpublish')}
-                    onRemove={admin ? removeFromGallery : undefined}
-                />
+                <>
+                    <FormControlLabel
+                        control={<Switch checked={hoverOnly} onChange={(event) => setHoverOnly(event.target.checked)} />}
+                        label={t('gallery.hover_only', 'Play only on hover')}
+                        sx={{ ml: 0.5, mb: 1 }}
+                    />
+                    <Gallery
+                        gallery={items}
+                        clickLabel={t('gallery.copy_animation', 'Copy to library')}
+                        onClick={copyToLibrary}
+                        hoverOnly={hoverOnly}
+                        removeLabel={t('admin_gallery.unpublish')}
+                        onRemove={admin ? removeFromGallery : undefined}
+                    />
+                </>
             )}
         </Box>
     )

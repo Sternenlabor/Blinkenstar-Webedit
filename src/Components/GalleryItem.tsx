@@ -1,4 +1,4 @@
-import React, { Node, useCallback } from 'react';
+import React, { useState, Node, useCallback } from 'react';
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import AddIcon from '@mui/icons-material/Add'
@@ -9,12 +9,16 @@ import AnimationPreview from './AnimationPreview'
 import type { Animation } from 'Reducer'
 import GalleryCardContent from './gallery/GalleryCardContent'
 import useOnScreen from './gallery/useOnScreen'
+import { shouldPlayGalleryEntry } from './gallery/galleryPlayback'
 import { getFrameColumns } from '../utils'
 
 const actionIcons = {
     add: <AddIcon />,
     remove: <RemoveIcon />
 }
+
+// Hover-only mode: entries waiting for the pointer are dimmed
+const waitingStyle = { opacity: 0.5 }
 
 type Props = {
     animation: Animation,
@@ -23,6 +27,8 @@ type Props = {
     clickIcon?: "add" | "remove",
     clickLabel?: string,
     onClick?: ((animation: Animation) => unknown),
+    // Play only while the pointer is over the entry, instead of all the time
+    hoverOnly?: boolean,
     // Admins: removes the entry from the public gallery
     removeLabel?: string,
     onRemove?: ((animation: Animation) => unknown)
@@ -36,26 +42,41 @@ function GalleryItem(
         clickIcon = 'add',
         clickLabel = '',
         onClick,
+        hoverOnly = false,
         removeLabel = '',
         onRemove
     }: Props
 ): Node {
     const [previewRef, onScreen] = useOnScreen<HTMLDivElement>()
+    const [hovered, setHovered] = useState<boolean>(false)
+
+    const enter = useCallback(() => setHovered(true), [])
+    const leave = useCallback(() => setHovered(false), [])
 
     const handleClick = useCallback(() => {
         if (onClick) onClick(animation)
+        // Hover-only mode: a copied entry stops until the pointer comes back
+        setHovered(false)
     }, [onClick, animation])
+
+    const playing = shouldPlayGalleryEntry(hoverOnly, hovered, onScreen)
 
     const frameCols = getFrameColumns(animation, animation.animation.currentFrame)
 
     return (
         <GalleryCardContent title={animation.name || ''}>
-            <Box ref={previewRef}>
-                {onScreen ? (
+            <Box ref={previewRef} onMouseEnter={enter} onMouseLeave={leave}>
+                {playing ? (
                     <AnimationPreview animation={animation} key={animation.id} size={size} offColor={offColor} onClick={handleClick} />
                 ) : (
-                    // Same-sized still frame, so the grid keeps its layout while the entry is off screen
-                    <Frame columns={frameCols} size={size} offColor={offColor} />
+                    // Same-sized still frame, so the grid keeps its layout. In hover-only mode a tap starts it on touch screens.
+                    <Frame
+                        columns={frameCols}
+                        size={size}
+                        offColor={offColor}
+                        onClick={hoverOnly ? enter : undefined}
+                        style={hoverOnly ? waitingStyle : undefined}
+                    />
                 )}
             </Box>
 

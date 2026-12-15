@@ -106,6 +106,7 @@
     },
     "gallery": {
         "copy_animation": "Copy",
+        "hover_only": "Play only on hover",
         "loading": "Loading gallery…",
         "no_animations": "No animations available yet"
     },
