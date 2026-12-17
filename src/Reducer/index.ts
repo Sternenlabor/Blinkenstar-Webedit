@@ -2,6 +2,12 @@ import { handleActions } from 'redux-actions'
 import { Map, List } from 'immutable'
 import { normalizeAnimation } from '../animationNormalization'
 import type { StorageNotice } from '../storageCapacity'
+import { clearUserData } from '../userDataStorage'
+import { SIDEBAR_WIDTH_STORAGE_KEY } from '../Components/app/sidebarWidth'
+import { GALLERY_HOVER_ONLY_STORAGE_KEY } from '../Components/gallery/galleryPlayback'
+
+// UI preferences that stay in the browser on logout and "Delete All"; all other stored data is removed.
+const PREFERENCE_STORAGE_KEYS = [SIDEBAR_WIDTH_STORAGE_KEY, GALLERY_HOVER_ONLY_STORAGE_KEY]
 
 export type Animation = {
     id: string,
@@ -229,7 +235,7 @@ export default handleActions(
         }),
 
         LOGOUT: () => {
-            localStorage.clear()
+            clearUserData(localStorage, PREFERENCE_STORAGE_KEYS)
             return {
                 uid: '',
                 email: '',
@@ -242,7 +248,7 @@ export default handleActions(
         },
 
         RESET: () => {
-            localStorage.clear()
+            clearUserData(localStorage, PREFERENCE_STORAGE_KEYS)
             return {
                 uid: '',
                 email: '',
